@@ -8,7 +8,7 @@ from app.dependencies.database import get_db
 from app.documents.notification import Notification
 from app.schemas.notification import NotificationResponse
 
-router = APIRouter(prefix="notifications", tags=["Notifications"])
+router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
 
 @router.get("/members/{id}", response_model=List[NotificationResponse])

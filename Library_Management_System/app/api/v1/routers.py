@@ -12,13 +12,13 @@ from .endpoints.reviews import router as reviews_router
 
 router=APIRouter()
 
-router.include_router(authors_router,prefix="/authors",tags=["Authors"])
-router.include_router(books_router,prefix="/books",tags=["Books"])
-router.include_router(borrows_router,prefix="/borrows",tags=["Borrows"])
-router.include_router(logs_router,prefix="/logs",tags=["Activity Logs"])
-router.include_router(members_router,prefix="/members",tags=["members"])
-router.include_router(notifications_router,prefix="/notifications",tags=["Notifications"])
-router.include_router(reviews_router,prefix="/reviews",tags=["Reviews"])
+router.include_router(authors_router)
+router.include_router(books_router)
+router.include_router(borrows_router)
+router.include_router(logs_router)
+router.include_router(members_router)
+router.include_router(notifications_router)
+router.include_router(reviews_router)
 
 
 

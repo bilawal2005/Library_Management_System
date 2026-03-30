@@ -8,7 +8,7 @@ from app.documents.review import Review
 from app.schemas.review import ReviewCreate, ReviewUpdate, ReviewResponse
 from statistics import mean
 
-router = APIRouter(prefix="reviews", tags=["Reviews"])
+router = APIRouter(prefix="/reviews", tags=["Reviews"])
 
 
 @router.get("/books/{book_id}/reviews", response_model=List[ReviewResponse])

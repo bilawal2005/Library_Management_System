@@ -18,5 +18,5 @@ class ActivityLog(Document):
             "action",
             "member_id",
             "timestamp",
-            [("entity_type","entity_id")]
+            [("entity_type",1),("entity_id",-1)]
         ]

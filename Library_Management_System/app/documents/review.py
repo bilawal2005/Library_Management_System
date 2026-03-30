@@ -18,5 +18,5 @@ class Review(Document):
         indexes=[
             "book_id",
             "member_id",
-            [("book_id","created_at")]
+            [("book_id",1),("created_at",-1)]
         ]
