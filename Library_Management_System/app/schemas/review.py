@@ -8,7 +8,7 @@ class ReviewCreate(BaseModel):
     member_id: int
     rating: float
     review_text: str
-    tag: Optional[List[str]] = []
+    tag: Optional[List[str]] = None
     helpful_votes: int = 0
     created_at: Optional[datetime] = datetime.now()
     updated_at: Optional[datetime] = datetime.now()

@@ -1,87 +1,45 @@
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
 from app.dependencies.database import get_db
-from app.models.book import Book
-from app.models.author import Author
+from app.services.book_service import (list_books_service,get_book_service,
+                                       create_book_service,update_book_service,
+                                       delete_book_service,search_books_service)
 from app.schemas.book import BookCreate, BookUpdate, BookResponse
+from app.constant import DEFAULT_LIMIT,DEFAULT_SKIP,MAX_LIMIT
 
 router = APIRouter(prefix="/books", tags=["Books"])
 
+@router.get("/search", response_model=List[BookResponse])
+def search_books(title:Optional[str]=None,author:Optional[str]=None,
+                 isbn:Optional[str]=None,
+                 skip: int = Query(DEFAULT_SKIP, ge=0),
+                 limit: int = Query(DEFAULT_LIMIT, ge=1,le=MAX_LIMIT),
+                 db:Session=Depends(get_db)):
+    return search_books_service(db,skip,limit,title,author,isbn)
 
 @router.get("/",response_model=List[BookResponse])
 def list_books(author_id: Optional[int] =None,category_id:Optional[int] = None,db: Session = Depends(get_db)):
-    query = db.query(Book)
-    if author_id:
-        query = query.filter(Book.author_id == author_id)
-    if category_id:
-        query = query.filter(Book.category_id == category_id)
-    books = query.all()
-    return books
+    return list_books_service(db,author_id,category_id)
 
 
 @router.get("/{id}", response_model=BookResponse)
 def get_book(id: int, db: Session = Depends(get_db)):
-    book = db.query(Book).filter(Book.id == id).first()
-    if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
-    return book
+    return get_book_service(db,id)
 
 @router.post("/", response_model=BookResponse)
-def create_book(book: BookCreate, db: Session = Depends(get_db)):
-    existing = db.query(Book).filter(Book.isbn == book.isbn).first()
-    if existing:
-        raise HTTPException(status_code=400, detail="ISBN already exists")
-
-    new_book = Book(**book.model_dump())
-    db.add(new_book)
-    db.commit()
-    db.refresh(new_book)
-    return new_book
+async def create_book(book: BookCreate, db: Session = Depends(get_db)):
+    return await create_book_service(db,book)
 
 
 @router.put("/{id}", response_model=BookResponse)
-def update_book(id: int, book: BookUpdate, db: Session = Depends(get_db)):
-    db_book = db.query(Book).filter(Book.id == id).first()
-    if not db_book:
-        raise HTTPException(status_code=404, detail="Book not found")
-
-    for key, value in book.model_dump(exclude_unset=True).items():
-        setattr(db_book, key, value)
-
-    db.commit()
-    db.refresh(db_book)
-    return db_book
+async def update_book(id: int, book: BookUpdate, db: Session = Depends(get_db)):
+    return await update_book_service(db,id,book)
 
 
 @router.delete("/{id}")
-def delete_book(id: int, db: Session = Depends(get_db)):
-    db_book = db.query(Book).filter(Book.id == id).first()
-    if not db_book:
-        raise HTTPException(status_code=404, detail="Book not found")
-    db.delete(db_book)
-    db.commit()
-    return {"detail": "Book deleted successfully"}
+async def delete_book(id: int, db: Session = Depends(get_db)):
+    return await delete_book_service(db,id)
 
-
-@router.get("/search", response_model=BookResponse)
-def search_books(title:Optional[str]=None,author:Optional[str]=None,
-                 isbn:Optional[str]=None,
-                 db:Session=Depends(get_db)):
-    
-    query = db.query(Book)
-
-    if title:
-        query = query.filter(Book.title == title)
-    if author:
-        query = query.filter(Book.author.has(Author.name == author))
-    if isbn:
-        query = query.filter(Book.isbn == isbn)
-
-    book = query.first()
-    if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
-    
-    return book

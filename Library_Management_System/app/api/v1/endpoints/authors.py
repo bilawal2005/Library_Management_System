@@ -1,53 +1,32 @@
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends,Query
 from sqlalchemy.orm import Session
 from typing import List
 
-from app.models.author import Author
+from app.services.author_service import(create_author_helper,get_authors_helper,get_author_helper,
+                                        update_author_helper,delete_author_helper)
 from app.schemas.author import AuthorCreate, AuthorResponse, AuthorUpdate
 from app.dependencies.database import get_db
-
+from app.constant import DEFAULT_LIMIT,DEFAULT_SKIP,MAX_LIMIT
 router = APIRouter(prefix="/authors", tags=["Authors"])
 
 @router.post("/", response_model=AuthorResponse)
-def create_author(author: AuthorCreate, db: Session = Depends(get_db)):
-    existing = db.query(Author).filter(Author.email == author.email).first()
-    if existing:
-        raise HTTPException(status_code=400, detail="Email already exists")
-
-    new_author = Author(**author.model_dump())
-    db.add(new_author)
-    db.commit()
-    db.refresh(new_author)
-    return new_author
+async def create_author(author: AuthorCreate, db: Session = Depends(get_db)):
+    return await create_author_helper(db,author)
 
 @router.get("/", response_model=List[AuthorResponse])
-def get_authors(db: Session = Depends(get_db)):
-    return db.query(Author).all()
+def get_authors(db: Session = Depends(get_db),skip:int=Query(DEFAULT_SKIP,ge=0),
+                limit:int=Query(DEFAULT_LIMIT,ge=1,le=MAX_LIMIT)):
+    return get_authors_helper(db,skip,limit)
 
 @router.get("/{author_id}", response_model=AuthorResponse)
 def get_author(author_id: int, db: Session = Depends(get_db)):
-    author = db.query(Author).filter(Author.id == author_id).first()
-    if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
-    return author
+    return get_author_helper(db,author_id)
 
 @router.put("/{author_id}", response_model=AuthorResponse)
-def update_author(author_id: int, data: AuthorUpdate, db: Session = Depends(get_db)):
-    author = db.query(Author).filter(Author.id == author_id).first()
-    if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
-        setattr(author, key, value)
-    db.commit()
-    db.refresh(author)
-    return author
+async def update_author(author_id: int, data: AuthorUpdate, db: Session = Depends(get_db)):
+    return await update_author_helper(db,author_id,data)
 
 @router.delete("/{author_id}")
-def delete_author(author_id: int, db: Session = Depends(get_db)):
-    author = db.query(Author).filter(Author.id == author_id).first()
-    if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
-    db.delete(author)
-    db.commit()
-    return {"message": "Author deleted successfully"}
+async def delete_author(author_id: int, db: Session = Depends(get_db)):
+    return await delete_author_helper(db,author_id)

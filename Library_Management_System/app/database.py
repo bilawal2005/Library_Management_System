@@ -2,9 +2,12 @@
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
+from dotenv import load_dotenv
 
-DATABASE_URL="postgresql://postgres:123@localhost/library_db"
+load_dotenv()
+
+DATABASE_URL=os.getenv("POSTGRES_DB_URL")
 
 engine = create_engine(DATABASE_URL)
-sessionlocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()

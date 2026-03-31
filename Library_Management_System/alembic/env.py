@@ -1,4 +1,5 @@
 from logging.config import fileConfig
+import os
 
 from app.database import Base
 from app.models.author import Author
@@ -7,15 +8,23 @@ from app.models.borrow_record import BorrowRecord
 from app.models.category import Category
 from app.models.member import Member
 
+
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
 
-# this is the Alembic Config object, which provides
-# access to the values within the .ini file in use.
+from dotenv import load_dotenv
+load_dotenv()
+
 config = context.config
 
+db_url = os.getenv("POSTGRES_DB_URL", config.get_main_option("sqlalchemy.url"))
+
+
+# this is the Alembic Config object, which provides
+
+# access to the values within the .ini file in use.
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 if config.config_file_name is not None:

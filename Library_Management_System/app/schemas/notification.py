@@ -9,7 +9,7 @@ class NotificationCreate(BaseModel):
     type: str
     title: str
     message: str
-    metadata: Optional[Dict] = {}
+    metadata: Optional[Dict] = None
     is_read: bool = False
     created_at: Optional[datetime] = datetime.now()
 

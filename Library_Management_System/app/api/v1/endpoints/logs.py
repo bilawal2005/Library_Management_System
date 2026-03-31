@@ -5,7 +5,7 @@ from datetime import datetime
 
 from app.dependencies.database import get_db
 from app.documents.activity_log import ActivityLog
-from app.schemas.activitylog import ActivityLogCreate,ActivityLogResponse
+from app.schemas.activitylog import ActivityLogResponse
 
 router=APIRouter(prefix="/logs",tags=["Activity Logs"])
 
@@ -54,7 +54,7 @@ async def get_book_activity_logs(
     skip: int = 0,
     limit: int = 10,
 ):
-    logs = await ActivityLog.find(ActivityLog.entity_type == "book", ActivityLog.entity_id == book_id).skip(skip).limit(limit).to_list()
+    logs = await ActivityLog.find(ActivityLog.entity_type == "BOOK", ActivityLog.entity_id == book_id).skip(skip).limit(limit).to_list()
     if not logs:
         raise HTTPException(status_code=404,detail="No activity logs found for this book")
     return logs

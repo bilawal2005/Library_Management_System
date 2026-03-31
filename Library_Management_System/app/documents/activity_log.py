@@ -9,7 +9,7 @@ class ActivityLog(Document):
     entity_type:str
     entity_id:int
     member_id:int
-    details:Optional[Dict]={}
+    details:Optional[Dict]=None
     ip_address:Optional[str]=None
     timestamp:datetime=datetime.now()
     class Settings:
