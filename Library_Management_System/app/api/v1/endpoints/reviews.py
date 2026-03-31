@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
+from beanie import PydanticObjectId
 
 from app.dependencies.database import get_db
 from app.documents.review import Review
@@ -31,7 +32,7 @@ async def add_review(book_id: int, review: ReviewCreate):
 
 
 @router.put("/reviews/{review_id}", response_model=ReviewResponse)
-async def update_review(review_id: str, review: ReviewUpdate):
+async def update_review(review_id:PydanticObjectId , review: ReviewUpdate):
     existing_review = await Review.get(review_id)
 
     if not existing_review:
@@ -57,7 +58,7 @@ async def delete_review(review_id: str):
 
 
 @router.get("/books/{book_id}/reviews/stats")
-async def get_review_stats(book_id: int):
+async def get_review_stats(book_id: PydanticObjectId):
     reviews = await Review.find(Review.book_id == book_id).to_list()
 
     if not reviews:

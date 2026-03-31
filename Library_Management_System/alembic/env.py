@@ -1,5 +1,12 @@
 from logging.config import fileConfig
 
+from app.database import Base
+from app.models.author import Author
+from app.models.book import Book
+from app.models.borrow_record import BorrowRecord
+from app.models.category import Category
+from app.models.member import Member
+
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
@@ -18,7 +25,7 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-target_metadata = None
+target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

@@ -8,7 +8,7 @@ from .endpoints.logs import router as logs_router
 from .endpoints.members import router as members_router
 from .endpoints.notifications import router as notifications_router
 from .endpoints.reviews import router as reviews_router
-
+from .endpoints.category import router as category_router
 
 router=APIRouter()
 
@@ -19,6 +19,7 @@ router.include_router(logs_router)
 router.include_router(members_router)
 router.include_router(notifications_router)
 router.include_router(reviews_router)
+router.include_router(category_router)
 
 
 

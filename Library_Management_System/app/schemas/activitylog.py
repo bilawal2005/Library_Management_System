@@ -2,6 +2,7 @@
 from pydantic import BaseModel,ConfigDict
 from typing import Optional, Dict
 from datetime import datetime
+from beanie import PydanticObjectId
 
 class ActivityLogCreate(BaseModel):
     action: str
@@ -13,7 +14,7 @@ class ActivityLogCreate(BaseModel):
     timestamp: Optional[datetime] = datetime.now()
 
 class ActivityLogResponse(BaseModel):
-    id: str
+    id: PydanticObjectId
     action: str
     entity_type: str
     entity_id: int

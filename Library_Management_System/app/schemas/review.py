@@ -2,9 +2,9 @@
 from pydantic import BaseModel,ConfigDict
 from typing import Optional, List
 from datetime import datetime
+from beanie import PydanticObjectId
 
 class ReviewCreate(BaseModel):
-    book_id: int
     member_id: int
     rating: float
     review_text: str
@@ -21,7 +21,7 @@ class ReviewUpdate(BaseModel):
     updated_at: Optional[datetime] = datetime.now()
 
 class ReviewResponse(BaseModel):
-    id: str 
+    id:PydanticObjectId
     book_id: int
     member_id: int
     rating: float

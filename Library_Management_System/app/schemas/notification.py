@@ -2,6 +2,7 @@
 from pydantic import BaseModel,ConfigDict
 from typing import Optional, Dict
 from datetime import datetime
+from beanie import PydanticObjectId
 
 class NotificationCreate(BaseModel):
     member_id: int
@@ -13,7 +14,7 @@ class NotificationCreate(BaseModel):
     created_at: Optional[datetime] = datetime.now()
 
 class NotificationResponse(BaseModel):
-    id: str
+    id: PydanticObjectId
     member_id: int
     type: str
     title: str

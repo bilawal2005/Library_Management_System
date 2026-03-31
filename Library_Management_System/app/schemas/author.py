@@ -14,7 +14,7 @@ class AuthorUpdate(BaseModel):
     email: Optional[EmailStr] = None
     bio: Optional[str] = None
 
-class AuthorResponse(BaseModel):
+class AuthorResponse(AuthorCreate):
     id: int
     created_at: datetime
     updated_at: datetime

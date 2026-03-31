@@ -66,11 +66,11 @@ def delete_book(id: int, db: Session = Depends(get_db)):
     return {"detail": "Book deleted successfully"}
 
 
-@router.get("/search", response_model=List[BookResponse])
+@router.get("/search", response_model=BookResponse)
 def search_books(title:Optional[str]=None,author:Optional[str]=None,
                  isbn:Optional[str]=None,
                  db:Session=Depends(get_db)):
-
+    
     query = db.query(Book)
 
     if title:

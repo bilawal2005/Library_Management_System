@@ -18,7 +18,7 @@ async def get_activity_logs(
     start_date: Optional[datetime] = None,
     end_date: Optional[datetime] = None,
     skip: int = 0,
-    limit: int = 10,
+    limit: int = 10
 ):
     query=ActivityLog.find()
     if action:

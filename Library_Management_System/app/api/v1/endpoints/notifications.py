@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from typing import List
 from datetime import datetime
 from sqlalchemy.orm import Session
+from beanie import PydanticObjectId
 
 from app.dependencies.database import get_db
 from app.documents.notification import Notification
@@ -21,7 +22,7 @@ async def get_member_notifications(id: int, skip: int = 0, limit: int = 10):
 
 
 @router.put("/{id}/read", response_model=NotificationResponse)
-async def mark_notification_as_read(id: str):
+async def mark_notification_as_read(id: PydanticObjectId):
     notification = await Notification.get(id)    
     if not notification:
         raise HTTPException(status_code=404, detail="Notification not found")
@@ -45,7 +46,7 @@ async def mark_all_notifications_as_read(id: int):
     return notifications
 
 @router.delete("/{id}")
-async def delete_notification(id: str):
+async def delete_notification(id: PydanticObjectId):
     notification = await Notification.get(id)
     
     if not notification:
