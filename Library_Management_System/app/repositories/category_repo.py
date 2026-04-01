@@ -1,0 +1,30 @@
+
+from sqlalchemy.orm import Session
+from typing import List, Optional
+
+from app.models.category import Category
+
+
+def get_category_by_name(db: Session,name: str)->Optional[Category]:
+    return db.query(Category).filter(Category.name==name).first()
+
+
+def create_category(db: Session,data: dict)->Category:
+    category = Category(**data)
+    db.add(category)
+    db.commit()
+    db.refresh(category)
+    return category
+
+
+def get_all_categories(db: Session)->List[Category]:
+    return db.query(Category).all()
+
+
+def get_category_by_id(db: Session,category_id:int)->Optional[Category]:
+    return db.query(Category).filter(Category.id==category_id).first()
+
+
+def delete_category(db: Session,category: Category)->None:
+    db.delete(category)
+    db.commit()

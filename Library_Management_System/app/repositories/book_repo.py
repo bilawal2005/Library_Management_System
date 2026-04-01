@@ -1,0 +1,68 @@
+
+from sqlalchemy.orm import Session
+from typing import List,Optional
+
+from app.models.book import Book
+from app.models.author import Author
+
+def get_book_by_id(db:Session,book_id:int)->Optional[Book]:
+    return db.query(Book).filter(Book.id==book_id).first()
+
+def get_book_by_isbn(db:Session,isbn:str)->Optional[Book]:
+    return db.query(Book).filter(Book.isbn==isbn).first()
+
+def get_books(db: Session, author_id: Optional[int], category_id: Optional[int]) -> List[Book]:
+    query = db.query(Book)
+
+    if author_id is not None:
+        query = query.filter(Book.author_id == author_id)
+
+    if category_id is not None:
+        query = query.filter(Book.category_id == category_id)
+
+    return query.all()
+
+
+def create_book(db: Session, data: dict) -> Book:
+    book = Book(**data)
+    db.add(book)
+    db.commit()
+    db.refresh(book)
+    return book
+
+
+def update_book(db: Session, book: Book, data: dict) -> Book:
+    for key, value in data.items():
+        setattr(book, key, value)
+
+    db.commit()
+    db.refresh(book)
+    return book
+
+
+def delete_book(db: Session, book: Book):
+    db.delete(book)
+    db.commit()
+
+
+def search_books(
+    db: Session,
+    skip: int,
+    limit: int,
+    title: Optional[str],
+    author: Optional[str],
+    isbn: Optional[str],
+) -> List[Book]:
+
+    query = db.query(Book)
+
+    if title:
+        query = query.filter(Book.title == title)
+
+    if author:
+        query = query.join(Author).filter(Author.name == author)
+
+    if isbn:
+        query = query.filter(Book.isbn == isbn)
+
+    return query.offset(skip).limit(limit).all()

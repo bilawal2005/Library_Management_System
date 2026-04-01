@@ -6,26 +6,27 @@ from typing import List
 
 from .notification_service import create_notification
 from app.models.borrow_record import BorrowRecord
-from app.models.book import Book
-from app.models.member import Member
 from app.schemas.borrow_record import BorrowRecordCreate
 from app.utils.logger import log_action
+from app.repositories.borrow_repo import (get_borrow_records,get_overdue_books,
+                                          get_book_for_update,get_active_member,
+                                          create_borrow,get_borrow_by_id,return_borrow)
 
 def list_borrow_records_service(db: Session,skip:int,limit:int) -> List[BorrowRecord]:
-    return db.query(BorrowRecord).offset(skip).limit(limit).all()
+    return get_borrow_records(db,skip,limit)
 
 async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> BorrowRecord:
-    book = db.query(Book).filter(Book.id == borrow.book_id).first()
+    book = get_book_for_update(db,borrow.book_id)
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
     if book.copies_available <= 0:
         raise HTTPException(status_code=400, detail="No copies available for this book")
 
-    member = db.query(Member).filter(Member.id == borrow.member_id,Member.is_active==True).first()
+    member = get_active_member(db,borrow.member_id)
     if not member:
         raise HTTPException(status_code=404, detail="Active Member not found")
 
-    new_borrow = BorrowRecord(**borrow.model_dump())
+    new_borrow = create_borrow(db,book,borrow.model_dump())
 
     await log_action(
         action="BORROW",
@@ -42,37 +43,22 @@ async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> Borrow
         message=f"You borrowed '{book.title}'",
         metadata={"book_id": book.id}
     )
-    db.add(new_borrow)
-    book.copies_available -= 1
-    db.flush()
-
-    db.refresh(new_borrow)
-
-    db.refresh(book)
-    db.commit()
 
     return new_borrow
 
 async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
-    borrow_record = db.query(BorrowRecord).filter(BorrowRecord.id == borrow_id).first()
+    borrow_record = get_borrow_by_id(db,borrow_id)
     if not borrow_record:
         raise HTTPException(status_code=404, detail="Borrow record not found")
 
     if borrow_record.status == "returned":
         raise HTTPException(status_code=400, detail="Book already returned")
 
-    book = db.query(Book).filter(Book.id == borrow_record.book_id).first()
+    book = get_book_for_update(db,borrow_record.book_id)
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
 
-    borrow_record.status = "returned"
-    borrow_record.return_date = datetime.now(timezone.utc)
-    book.copies_available += 1
-    db.flush()
-    db.refresh(borrow_record)
-    db.refresh(book)
-
-    db.commit()
+    updated_borrow=return_borrow(db,borrow_record,book)
 
     await log_action(
         action="RETURN",
@@ -91,17 +77,8 @@ async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
 
 
 
-    return borrow_record
+    return updated_borrow
 
 def get_overdue_books_service(db: Session) -> List[BorrowRecord]:
-    now = datetime.now()
-    overdue_books = db.query(BorrowRecord).filter(
-        BorrowRecord.due_date < now,
-        BorrowRecord.status != "returned"
-    ).all()
-
-    for borrow in overdue_books:
-        if borrow.status != "overdue":
-            borrow.status = "overdue"
-    db.commit() 
-    return overdue_books
+    now = datetime.now(timezone.utc)
+    return get_overdue_books(db,now)

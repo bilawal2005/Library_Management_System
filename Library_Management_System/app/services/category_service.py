@@ -5,24 +5,22 @@ from typing import List
 
 from app.models.category import Category
 from app.schemas.category import CategoryCreate
+from app.repositories.category_repo import (get_all_categories,get_category_by_id,
+                                            get_category_by_name,create_category,delete_category)
+
 
 def create_category_service(db: Session, category: CategoryCreate) -> Category:
-    existing = db.query(Category).filter(Category.name == category.name).first()
+    existing = get_category_by_name(db,Category.name)
     if existing:
         raise HTTPException(status_code=400, detail="Category already exists")
-    new_category = Category(**category.model_dump())
-    db.add(new_category)
-    db.commit()
-    db.refresh(new_category)
-    return new_category
+    return create_category(db,category.model_dump())
 
-def get_categories_service(db: Session) -> List[Category]:
-    return db.query(Category).all()
+def get_categories_service(db: Session)->List[Category]:
+    return get_all_categories(db)
 
 def delete_category_service(db: Session, category_id: int)->dict:
-    category = db.query(Category).filter(Category.id == category_id).first()
+    category = get_category_by_id(db,category_id)
     if not category:
         raise HTTPException(status_code=404, detail="Category not found")
-    db.delete(category)
-    db.commit()
+    delete_category(db,category)
     return {"message": "Category deleted successfully"}
