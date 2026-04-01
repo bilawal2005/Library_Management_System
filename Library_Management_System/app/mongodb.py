@@ -12,10 +12,18 @@ load_dotenv()
 
 database=os.getenv("MONGO_DB_URL")
 
+mongo_client:AsyncIOMotorClient | None = None
+
 async def init_mongo():
-    client=AsyncIOMotorClient(database)
-    db=client.library_db
+    global mongo_client
+    mongo_client=AsyncIOMotorClient(database)
+    db=mongo_client.library_db
     await  init_beanie(
         database=db,
         document_models=[Review,ActivityLog,Notification]
     )
+
+def close_mongo():
+    global mongo_client
+    if mongo_client:
+        mongo_client.close()

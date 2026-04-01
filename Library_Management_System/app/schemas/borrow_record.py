@@ -13,14 +13,6 @@ class BorrowRecordCreate(BaseModel):
     return_date: Optional[datetime] = None
     status: Literal["borrowed", "returned", "overdue"] = "borrowed"
 
-class BorrowRecordUpdate(BaseModel):
-    book_id: Optional[int] = None
-    member_id: Optional[int] = None
-    borrow_date: Optional[datetime] = None
-    due_date: Optional[datetime] = None
-    return_date: Optional[datetime] = None
-    status: Optional[Literal["borrowed", "returned", "overdue"]] = None
-
 class BorrowRecordResponse(BaseModel):
     id: int
     book_id: int

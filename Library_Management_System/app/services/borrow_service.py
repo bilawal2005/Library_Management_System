@@ -1,6 +1,5 @@
 
 from sqlalchemy.orm import Session
-from fastapi import HTTPException
 from datetime import datetime,timezone
 from typing import List
 
@@ -11,6 +10,7 @@ from app.utils.logger import log_action
 from app.repositories.borrow_repo import (get_borrow_records,get_overdue_books,
                                           get_book_for_update,get_active_member,
                                           create_borrow,get_borrow_by_id,return_borrow)
+from app.exception import AppException
 
 def list_borrow_records_service(db: Session,skip:int,limit:int) -> List[BorrowRecord]:
     return get_borrow_records(db,skip,limit)
@@ -18,13 +18,13 @@ def list_borrow_records_service(db: Session,skip:int,limit:int) -> List[BorrowRe
 async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> BorrowRecord:
     book = get_book_for_update(db,borrow.book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise AppException("Book not found",status_code=404)
     if book.copies_available <= 0:
-        raise HTTPException(status_code=400, detail="No copies available for this book")
+        raise AppException("No copies available for this book",status_code=400)
 
     member = get_active_member(db,borrow.member_id)
     if not member:
-        raise HTTPException(status_code=404, detail="Active Member not found")
+        raise AppException("Active Member not found",status_code=404)
 
     new_borrow = create_borrow(db,book,borrow.model_dump())
 
@@ -49,14 +49,14 @@ async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> Borrow
 async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
     borrow_record = get_borrow_by_id(db,borrow_id)
     if not borrow_record:
-        raise HTTPException(status_code=404, detail="Borrow record not found")
+        raise AppException("Borrow record not found",status_code=404)
 
     if borrow_record.status == "returned":
-        raise HTTPException(status_code=400, detail="Book already returned")
+        raise AppException("Book already returned",status_code=400)
 
     book = get_book_for_update(db,borrow_record.book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise AppException("Book not found",status_code=404)
 
     updated_borrow=return_borrow(db,borrow_record,book)
 

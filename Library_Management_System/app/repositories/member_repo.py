@@ -19,7 +19,7 @@ def get_member_borrow_history(db: Session, member_id: int) -> List[BorrowRecord]
     return db.query(BorrowRecord).filter(BorrowRecord.member_id == member_id).all()
 
 def create_member(db: Session, data: dict) -> Member:
-    member = Member(**data)
+    member = Member(**data,is_active=True)
     db.add(member)
     db.commit()
     db.refresh(member)

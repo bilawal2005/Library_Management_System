@@ -1,6 +1,6 @@
 
 from sqlalchemy.orm import Session
-from fastapi import HTTPException,Query
+from fastapi import Query
 from typing import List
 
 from app.repositories.author_repo import(get_author_by_email,create_author,get_authors,
@@ -11,11 +11,12 @@ from app.schemas.author import AuthorCreate, AuthorUpdate
 from app.utils.logger import log_action
 from app.services.notification_service import create_notification
 from app.constant import DEFAULT_LIMIT,DEFAULT_SKIP,MAX_LIMIT
+from app.exception import AppException
 
 async def create_author_helper(db: Session, author: AuthorCreate) -> Author:
     existing = get_author_by_email(db,author.email)
     if existing:
-        raise HTTPException(status_code=409, detail="Email already exists")
+        raise AppException("Email already exists",status_code=409)
     new_author = create_author(db,author.model_dump())
 
     await log_action(
@@ -34,13 +35,13 @@ def get_authors_helper(db: Session,skip:int =Query(DEFAULT_SKIP,ge=0),limit:int=
 def get_author_helper(db: Session, author_id: int):
     author = db.query(Author).filter(Author.id == author_id).first()
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise AppException("Author not found",status_code=404)
     return author
 
 async def update_author_helper(db: Session, author_id: int, data: AuthorUpdate)->Author:
     author = get_author_by_id(db,author_id)
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise AppException("Author not found",status_code=404)
     updated_author=update_author(db,author,data.model_dump(exclude_unset=True))
 
     await log_action(
@@ -55,13 +56,13 @@ async def update_author_helper(db: Session, author_id: int, data: AuthorUpdate)-
 async def delete_author_helper(db: Session, author_id: int):
     author = get_author_by_id(db,author_id)
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise AppException("Author not found",status_code=404)
     
     book_count = count_books_by_author(db,author_id)
     if book_count > 0:
-        raise HTTPException(
-            status_code=409, 
-            detail=f"Author cannot be deleted: {book_count} book(s) reference this author."
+        raise AppException(
+            f"Author cannot be deleted: {book_count} book(s) reference this author.",
+            status_code=409
         )
     
     await create_notification(

@@ -1,5 +1,4 @@
 from sqlalchemy.orm import Session
-from fastapi import HTTPException
 from typing import List, Optional
 
 from app.models.book import Book
@@ -8,6 +7,7 @@ from app.repositories.book_repo import (get_book_by_id,get_book_by_isbn,get_book
 from app.schemas.book import BookCreate, BookUpdate
 from app.utils.logger import log_action
 from app.services.notification_service import create_notification
+from app.exception import AppException
 
 def list_books_service(db: Session, author_id: Optional[int] = None, category_id: Optional[int] = None) -> List[Book]:
     return get_books(db,author_id,category_id)
@@ -15,13 +15,13 @@ def list_books_service(db: Session, author_id: Optional[int] = None, category_id
 def get_book_service(db: Session, book_id: int) -> Book:
     book = get_book_by_id(db,book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise AppException("Book not found",status_code=404)
     return book
 
 async def create_book_service(db: Session, book: BookCreate) -> Book:
     existing = get_book_by_isbn(db,book.isbn)
     if existing:
-        raise HTTPException(status_code=400, detail="ISBN already exists")
+        raise AppException("ISBN already exists",status_code=400)
     new_book = create_book(db,book.model_dump())
 
     await log_action(
@@ -44,7 +44,7 @@ async def create_book_service(db: Session, book: BookCreate) -> Book:
 async def update_book_service(db: Session, book_id: int, book_data: BookUpdate) -> Book:
     db_book = get_book_by_id(db,book_id)
     if not db_book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise AppException("Book not found",status_code=404)
     updated_book=update_book(db,db_book,book_data.model_dump(exclude_unset=True))
 
     await log_action(
@@ -60,7 +60,7 @@ async def update_book_service(db: Session, book_id: int, book_data: BookUpdate) 
 async def delete_book_service(db: Session, book_id: int)->dict:
     db_book = get_book_by_id(db,book_id)
     if not db_book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise AppException("Book not found",status_code=404)
     delete_book(db,db_book)
 
     await log_action(

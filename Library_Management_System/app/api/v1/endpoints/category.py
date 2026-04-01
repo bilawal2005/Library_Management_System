@@ -15,10 +15,10 @@ def create_category(category: CategoryCreate, db: Session = Depends(get_db)):
     return create_category_service(db,category)
 
 @router.get("/", response_model=List[CategoryResponse])
-def get_category(db: Session = Depends(get_db)):
+def list_category(db: Session = Depends(get_db)):
     return get_categories_service(db)
 
 
 @router.delete("/{category_id}")
-def delete_author(category_id: int, db: Session = Depends(get_db)):
+def delete_category(category_id: int, db: Session = Depends(get_db)):
     return delete_category_service(db,category_id)

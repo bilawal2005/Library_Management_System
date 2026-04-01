@@ -25,15 +25,18 @@ async def mark_notification_as_read_db(notification: Notification) -> Notificati
 
 
 async def mark_all_notifications_as_read_db(member_id: int) -> List[Notification]:
-    notifications = await Notification.find(Notification.member_id == member_id,Notification.is_read == False).to_list()
+    notifications = await Notification.find(
+        Notification.member_id == member_id,
+        Notification.is_read == False
+    ).to_list()
 
-    for notification in notifications:
-        notification.is_read = True
-        await notification.save()
-
+    if notifications:
+        await Notification.find(
+            Notification.member_id == member_id,
+            Notification.is_read == False
+        ).update({"$set": {"is_read": True}})
     return notifications
 
 
-async def delete_notification_db(notification: Notification) -> bool:
+async def delete_notification_db(notification: Notification):
     await notification.delete()
-    return True

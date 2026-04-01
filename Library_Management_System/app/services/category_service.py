@@ -1,18 +1,17 @@
 
 from sqlalchemy.orm import Session
-from fastapi import HTTPException
 from typing import List
 
 from app.models.category import Category
 from app.schemas.category import CategoryCreate
 from app.repositories.category_repo import (get_all_categories,get_category_by_id,
                                             get_category_by_name,create_category,delete_category)
-
+from app.exception import AppException
 
 def create_category_service(db: Session, category: CategoryCreate) -> Category:
     existing = get_category_by_name(db,Category.name)
     if existing:
-        raise HTTPException(status_code=400, detail="Category already exists")
+        raise AppException("Category already exists",status_code=400)
     return create_category(db,category.model_dump())
 
 def get_categories_service(db: Session)->List[Category]:
@@ -21,6 +20,6 @@ def get_categories_service(db: Session)->List[Category]:
 def delete_category_service(db: Session, category_id: int)->dict:
     category = get_category_by_id(db,category_id)
     if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
+        raise AppException("Category not found",status_code=404)
     delete_category(db,category)
     return {"message": "Category deleted successfully"}

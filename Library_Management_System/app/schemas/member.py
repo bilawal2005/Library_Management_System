@@ -7,7 +7,6 @@ class MemberCreate(BaseModel):
     name: str
     email: EmailStr
     phone: Optional[str] = None
-    is_active: Optional[bool] = True
 
 class MemberUpdate(BaseModel):
     name: Optional[str] = None

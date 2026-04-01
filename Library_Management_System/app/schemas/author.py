@@ -14,9 +14,12 @@ class AuthorUpdate(BaseModel):
     email: Optional[EmailStr] = None
     bio: Optional[str] = None
 
-class AuthorResponse(AuthorCreate):
+class AuthorResponse(BaseModel):
     id: int
+    name: str
+    email: EmailStr
+    bio: str
     created_at: datetime
     updated_at: datetime
 
-    model_config=ConfigDict(from_attribute=True)
+    model_config=ConfigDict(from_attributes=True)

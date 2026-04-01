@@ -32,6 +32,6 @@ async def update_member(id: int, member: MemberUpdate, db: Session = Depends(get
     return await update_member_service(db,id,member)
 
 
-@router.delete("/{id}")
+@router.patch("/{id}/deactivate")
 async def deactivate_member(id: int, db: Session = Depends(get_db)):
     return await deactivate_member_service(db,id)

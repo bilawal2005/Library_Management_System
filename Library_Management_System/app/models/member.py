@@ -1,6 +1,6 @@
 
 
-from sqlalchemy import Column, Integer, String , DateTime,Boolean
+from sqlalchemy import Column, Integer, String , DateTime,Boolean,text
 from sqlalchemy.sql import func
 from app.database import Base
 
@@ -11,5 +11,5 @@ class Member(Base):
     name = Column(String(100), nullable=False)
     email = Column(String(100), nullable=False, unique=True)
     phone = Column(String(15))
-    membership_date = Column(DateTime,server_default=func.now())
-    is_active = Column(Boolean,default=True)
+    membership_date = Column(DateTime,server_default=func.now(),nullable=False)
+    is_active = Column(Boolean,server_default=text("true"),nullable=False)

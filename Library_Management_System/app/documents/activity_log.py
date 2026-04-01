@@ -1,7 +1,8 @@
 
 from beanie import Document
 from typing import Optional,Dict
-from datetime import datetime
+from datetime import datetime,timezone
+from pydantic import Field
 
 class ActivityLog(Document):
 
@@ -11,7 +12,7 @@ class ActivityLog(Document):
     member_id:int
     details:Optional[Dict]=None
     ip_address:Optional[str]=None
-    timestamp:datetime=datetime.now()
+    timestamp:datetime=Field(default_factory=lambda:datetime.now(timezone.utc))
     class Settings:
         name="activity_logs"
         indexes=[

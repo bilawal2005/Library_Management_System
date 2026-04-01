@@ -1,22 +1,22 @@
 
-from pydantic import BaseModel,ConfigDict
+from pydantic import BaseModel,ConfigDict,Field
 from typing import Optional, Dict
-from datetime import datetime
+from datetime import datetime,timezone
 from beanie import PydanticObjectId
 
 class NotificationCreate(BaseModel):
     member_id: int
-    type: str
+    notification_type: str
     title: str
     message: str
     metadata: Optional[Dict] = None
     is_read: bool = False
-    created_at: Optional[datetime] = datetime.now()
+    created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class NotificationResponse(BaseModel):
     id: PydanticObjectId
     member_id: int
-    type: str
+    notification_type: str
     title: str
     message: str
     metadata: Optional[Dict] = {}
