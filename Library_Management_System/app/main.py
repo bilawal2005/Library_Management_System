@@ -8,6 +8,7 @@ from app.api.v1.routers import router as apirouter
 from app.mongodb import init_mongo,close_mongo
 from app.exception import AppException,app_exception_handler,generic_exception_handler
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application startup and shutdown context."""
