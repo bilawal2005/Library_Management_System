@@ -4,7 +4,7 @@ from typing import Optional,Annotated
 from datetime import datetime
 
 
-ISBN_TYPE = Annotated[str, Field(..., pattern=r"^\d{8}-\d{4}$", description="Custom ISBN format: 8 digits, dash, 4 digits")]
+ISBN_TYPE = Annotated[str, Field(..., pattern=r"^\d{4}-\d{8}$", description="Custom ISBN format: 8 digits, dash, 4 digits")]
 class BookCreate(BaseModel):
     title : str
     isbn: ISBN_TYPE

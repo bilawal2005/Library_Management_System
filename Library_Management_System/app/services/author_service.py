@@ -70,7 +70,8 @@ async def delete_author_helper(db: Session, author_id: int)->dict:
         notification_type="AUTHOR",
         title="Author Deleted",
         message=f"Author '{author.name}' is deleted",
-        metadata={"Author_id": author.id}
+        metadata={"Author_id": author.id},
+        owner="talha don"
     )
     delete_author(db,author)
     return {"message": "Author deleted successfully"}

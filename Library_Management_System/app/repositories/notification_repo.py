@@ -4,7 +4,7 @@ from beanie import PydanticObjectId
 from app.documents.notification import Notification
 
 
-async def get_notifications_by_member(member_id: int,skip: int=0,limit: int=10)->List[Notification]:
+async def get_notifications_by_member(member_id: int,skip: int,limit: int)->List[Notification]:
     return await Notification.find(Notification.member_id == member_id).skip(skip).limit(limit).to_list()
 
 

@@ -9,8 +9,10 @@ from app.utils.logger import log_action
 from app.services.notification_service import create_notification
 from app.exception import AppException
 
-def list_books_service(db: Session, author_id: Optional[int] = None, category_id: Optional[int] = None) -> List[Book]:
-    return get_books(db,author_id,category_id)
+def list_books_service(skip:int,limit:int,
+                       db: Session, author_id: Optional[int] = None,
+                       category_id: Optional[int] = None,) -> List[Book]:
+    return get_books(skip,limit,db,author_id,category_id)
 
 def get_book_service(db: Session, book_id: int) -> Book:
     book = get_book_by_id(db,book_id)
@@ -36,7 +38,8 @@ async def create_book_service(db: Session, book: BookCreate) -> Book:
         notification_type="NEW_BOOK",
         title="New Book Added",
         message=f"New book '{new_book.title}' is available",
-        metadata={"book_id": new_book.id}
+        metadata={"book_id": new_book.id},
+        owner="lala"
     )
 
     return new_book

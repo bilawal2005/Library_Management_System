@@ -21,8 +21,11 @@ def search_books(title:Optional[str]=None,author:Optional[str]=None,
     return search_books_service(db,skip,limit,title,author,isbn)
 
 @router.get("/",response_model=List[BookResponse])
-def list_books(author_id: Optional[int] =None,category_id:Optional[int] = None,db: Session = Depends(get_db)):
-    return list_books_service(db,author_id,category_id)
+def list_books(author_id: Optional[int] =None,category_id:Optional[int] = None,
+               db: Session = Depends(get_db),
+               skip:int=Query(DEFAULT_SKIP,ge=0),
+               limit:int=Query(DEFAULT_LIMIT,ge=1,le=MAX_LIMIT)):
+    return list_books_service(skip,limit,db,author_id,category_id)
 
 
 @router.get("/{id}", response_model=BookResponse)

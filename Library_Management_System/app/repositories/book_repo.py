@@ -11,7 +11,9 @@ def get_book_by_id(db:Session,book_id:int)->Optional[Book]:
 def get_book_by_isbn(db:Session,isbn:str)->Optional[Book]:
     return db.query(Book).filter(Book.isbn==isbn).first()
 
-def get_books(db: Session, author_id: Optional[int], category_id: Optional[int]) -> List[Book]:
+def get_books(skip:int,limit:int,
+              db: Session, author_id: Optional[int],
+              category_id: Optional[int]) -> List[Book]:
     query = db.query(Book)
 
     if author_id is not None:
@@ -20,7 +22,7 @@ def get_books(db: Session, author_id: Optional[int], category_id: Optional[int])
     if category_id is not None:
         query = query.filter(Book.category_id == category_id)
 
-    return query.all()
+    return query.offset(skip).limit(limit).all()
 
 
 def create_book(db: Session, data: dict) -> Book:

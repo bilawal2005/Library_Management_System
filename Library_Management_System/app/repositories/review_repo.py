@@ -4,7 +4,7 @@ from beanie import PydanticObjectId
 from app.documents.review import Review
 from datetime import datetime,timezone
 
-async def get_reviews_by_book(book_id: int,skip: int=0,limit: int=10)->List[Review]:
+async def get_reviews_by_book(book_id: int,skip: int,limit: int)->List[Review]:
     return await Review.find(Review.book_id==book_id).skip(skip).limit(limit).to_list()
 
 
