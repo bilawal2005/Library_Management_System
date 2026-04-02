@@ -1,17 +1,21 @@
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Query
 from typing import List
 from beanie import PydanticObjectId
 
 from app.services.notification_service import (get_member_notifications_helper,mark_notification_as_read_helper,
-                                               mark_all_notifications_as_read_helper,delete_notification_helper)
-from app.schemas.notification import NotificationResponse
+                                               mark_all_notifications_as_read_helper,delete_notification_helper,
+                                               create_notification)
+from app.schemas.notification import NotificationResponse,NotificationCreate
+from app.constant import DEFAULT_LIMIT,DEFAULT_SKIP,MAX_LIMIT
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
 
 @router.get("/members/{id}", response_model=List[NotificationResponse])
-async def get_member_notifications(id: int, skip: int = 0, limit: int = 10):
+async def get_member_notifications(id: int,
+                                   skip: int =Query(DEFAULT_SKIP,ge=1),
+                                   limit: int =Query(DEFAULT_LIMIT,ge=1,le=MAX_LIMIT)):
     return await get_member_notifications_helper(id,skip,limit)
 
 
@@ -27,3 +31,7 @@ async def mark_all_notifications_as_read(id: int):
 async def delete_notification(id: PydanticObjectId):
     await delete_notification_helper(id)
     return {"detail": "Notification deleted successfully"}
+
+@router.post("/create",response_model=NotificationResponse)
+async def creat_notification(notification:NotificationCreate):
+    return await create_notification(**notification.model_dump(exclude_unset=True))

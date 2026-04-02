@@ -10,10 +10,7 @@ from app.exception import AppException
 
 
 async def get_member_notifications_helper(member_id: int, skip: int = 0, limit: int = 10) -> List[Notification]:
-    notification = await get_notifications_by_member(member_id,skip,limit)
-    if not notification:
-        raise AppException("No notifications found for this member",status_code=404)
-    return notification
+    return await get_notifications_by_member(member_id,skip,limit)
 
 
 async def mark_notification_as_read_helper(notification_id: PydanticObjectId) -> Notification:
@@ -26,7 +23,6 @@ async def mark_notification_as_read_helper(notification_id: PydanticObjectId) ->
 
 async def mark_all_notifications_as_read_helper(member_id: int) -> List[Notification]:
     return await mark_all_notifications_as_read_db(member_id)
-
 
 async def delete_notification_helper(notification_id: PydanticObjectId):
     notification = await get_notification_by_id(notification_id)

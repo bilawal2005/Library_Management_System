@@ -23,11 +23,11 @@ async def add_review(book_id: int, review: ReviewCreate,db:Session=Depends(get_d
     return add_review_service(db,book_id,review)
 
 
-@router.put("/reviews/{review_id}", response_model=ReviewResponse)
+@router.put("/{review_id}", response_model=ReviewResponse)
 async def update_review(review_id:PydanticObjectId , review: ReviewUpdate):
     return update_review_service(review_id,review)
 
-@router.delete("/reviews/{review_id}")
+@router.delete("/{review_id}")
 async def delete_review(review_id: PydanticObjectId):
     return delete_review_service(review_id)
 

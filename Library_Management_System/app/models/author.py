@@ -1,6 +1,7 @@
 
 
 from sqlalchemy import Column, Integer, String , DateTime, Text
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
 
@@ -13,3 +14,5 @@ class Author(Base):
     bio = Column(Text)
     created_at = Column(DateTime,server_default=func.now(),nullable=False)
     updated_at = Column(DateTime,server_default=func.now(),onupdate=func.now(),nullable=False)
+    
+    books = relationship("Book", back_populates="author", cascade="all, delete-orphan")

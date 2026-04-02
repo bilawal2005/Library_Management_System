@@ -5,20 +5,15 @@ from beanie import init_beanie
 from app.documents.review import Review
 from app.documents.notification import Notification
 from app.documents.activity_log import ActivityLog
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
-database=os.getenv("MONGO_DB_URL")
+from app.config import settings
 
 mongo_client:AsyncIOMotorClient | None = None
 
 async def init_mongo():
     global mongo_client
-    mongo_client=AsyncIOMotorClient(database)
-    db=mongo_client.library_db
-    await  init_beanie(
+    mongo_client=AsyncIOMotorClient(settings.MONGO_DB_URL)
+    db=mongo_client[settings.MONGO_DB_NAME]
+    await init_beanie(
         database=db,
         document_models=[Review,ActivityLog,Notification]
     )

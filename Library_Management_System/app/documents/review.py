@@ -10,7 +10,7 @@ class Review(Document):
     member_id:int
     rating : float=Field(...,ge=0,le=5)
     review_text:str
-    tag:Optional[List[str]]=[]
+    tag:Optional[List[str]]=Field(default_factory=list)
     helpful_votes:int=0
     created_at:datetime=Field(default_factory=lambda:datetime.now(timezone.utc))
     updated_at:datetime=Field(default_factory=lambda:datetime.now(timezone.utc))

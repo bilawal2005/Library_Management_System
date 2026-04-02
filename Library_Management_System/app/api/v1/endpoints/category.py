@@ -15,7 +15,7 @@ def create_category(category: CategoryCreate, db: Session = Depends(get_db)):
     return create_category_service(db,category)
 
 @router.get("/", response_model=List[CategoryResponse])
-def list_category(db: Session = Depends(get_db)):
+def list_categories(db: Session = Depends(get_db)):
     return get_categories_service(db)
 
 

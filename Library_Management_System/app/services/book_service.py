@@ -21,7 +21,7 @@ def get_book_service(db: Session, book_id: int) -> Book:
 async def create_book_service(db: Session, book: BookCreate) -> Book:
     existing = get_book_by_isbn(db,book.isbn)
     if existing:
-        raise AppException("ISBN already exists",status_code=400)
+        raise AppException("ISBN already exists",status_code=409)
     new_book = create_book(db,book.model_dump())
 
     await log_action(
@@ -33,7 +33,7 @@ async def create_book_service(db: Session, book: BookCreate) -> Book:
     )
     await create_notification(
         member_id=new_book.author_id,
-        type="NEW_BOOK",
+        notification_type="NEW_BOOK",
         title="New Book Added",
         message=f"New book '{new_book.title}' is available",
         metadata={"book_id": new_book.id}
@@ -55,7 +55,7 @@ async def update_book_service(db: Session, book_id: int, book_data: BookUpdate) 
         details={"updated_fields": list(book_data.model_dump(exclude_unset=True).keys())}
     )
 
-    return update_book
+    return updated_book
 
 async def delete_book_service(db: Session, book_id: int)->dict:
     db_book = get_book_by_id(db,book_id)

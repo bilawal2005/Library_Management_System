@@ -18,10 +18,7 @@ from app.repositories.book_repo import get_book_by_id
 from app.exception import AppException
 
 async def get_reviews_for_book_service(book_id: int, skip: int = 0, limit: int = 10) -> List[Review]:
-    reviews = await get_reviews_by_book(book_id,skip,limit)
-    if not reviews:
-        raise AppException("No reviews found for this book",status_code=404)
-    return reviews
+    return await get_reviews_by_book(book_id,skip,limit)
 
 async def add_review_service(db:Session,book_id: int, review: ReviewCreate) -> Review:
     book=get_book_by_id(db,book_id)

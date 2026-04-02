@@ -7,7 +7,7 @@ from pydantic import Field
 class Notification(Document):
 
     member_id:int
-    notification_type:str=Field(...,alias="type")
+    notification_type:str
     title:str
     message:str
     metadata:Optional[Dict]=None

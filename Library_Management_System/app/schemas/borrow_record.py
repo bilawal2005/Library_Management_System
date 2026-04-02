@@ -8,10 +8,6 @@ from typing import Literal
 class BorrowRecordCreate(BaseModel):
     book_id: int
     member_id: int
-    borrow_date: datetime
-    due_date: datetime
-    return_date: Optional[datetime] = None
-    status: Literal["borrowed", "returned", "overdue"] = "borrowed"
 
 class BorrowRecordResponse(BaseModel):
     id: int

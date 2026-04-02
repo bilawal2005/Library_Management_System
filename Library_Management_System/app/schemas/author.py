@@ -18,7 +18,7 @@ class AuthorResponse(BaseModel):
     id: int
     name: str
     email: EmailStr
-    bio: str
+    bio: Optional[str]=None
     created_at: datetime
     updated_at: datetime
 

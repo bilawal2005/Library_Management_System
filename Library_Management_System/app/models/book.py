@@ -1,5 +1,6 @@
 
 from sqlalchemy import Column, Integer, String , DateTime,ForeignKey
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
 
@@ -15,3 +16,6 @@ class Book(Base):
     copies_available=Column(Integer,nullable=False,default=1)
     created_at = Column(DateTime,server_default=func.now(),nullable=False)
     updated_at = Column(DateTime,server_default=func.now(),onupdate=func.now(),nullable=False)
+    
+    author = relationship("Author", back_populates="books")
+    category = relationship("Category", back_populates="books")

@@ -26,7 +26,7 @@ def get_member_service(db: Session, member_id: int) -> Member:
 async def register_member_service(db: Session, member: MemberCreate) -> Member:
     existing_member = get_member_by_email(db,member.email)
     if existing_member:
-        raise AppException("Email already registered",status_code=400)
+        raise AppException("Email already registered",status_code=409)
     new_member = create_member(db,member.model_dump())
 
     await log_action(
@@ -47,7 +47,7 @@ async def update_member_service(db: Session, member_id: int, member_data: Member
 
     await create_notification(
         member_id=db_member.id,
-        type="UPDATE",
+        notification_type="UPDATE",
         title="Profile Updated",
         message=f"{updated_member.name} profile has been updated successfully"
     )
@@ -63,7 +63,7 @@ async def deactivate_member_service(db: Session, member_id: int)->dict:
 
     await create_notification(
         member_id=db_member.id,
-        type="DEACTIVATE",
+        notification_type="DEACTIVATE",
         title="Account Deactivated",
         message=f"{db_member.name} account has been deactivated"
     )

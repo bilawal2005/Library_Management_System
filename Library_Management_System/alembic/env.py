@@ -13,15 +13,11 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-
-from dotenv import load_dotenv
-load_dotenv()
+from app.config import settings
 
 config = context.config
 
-db_url = os.getenv("POSTGRES_DB_URL", config.get_main_option("sqlalchemy.url"))
-
-config.set_main_option("sqlalchemy.url", db_url)
+config.set_main_option("sqlalchemy.url", settings.POSTGRES_DB_URL)
 
 # Interpret the config file for Python logging.
 if config.config_file_name is not None:
@@ -32,8 +28,6 @@ if config.config_file_name is not None:
 # access to the values within the .ini file in use.
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
 
 # add your model's MetaData object here
 # for 'autogenerate' support

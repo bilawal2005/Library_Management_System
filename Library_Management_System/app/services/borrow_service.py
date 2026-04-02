@@ -38,7 +38,7 @@ async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> Borrow
 
     await create_notification(
         member_id=member.id,
-        type="BORROW",
+        notification_type="BORROW",
         title="Book Borrowed",
         message=f"You borrowed '{book.title}'",
         metadata={"book_id": book.id}
@@ -69,7 +69,7 @@ async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
     )
     await create_notification(
         member_id=borrow_record.member_id,
-        type="RETURN",
+        notification_type="RETURN",
         title="Book Returned",
         message=f"You returned '{book.title}'",
         metadata={"book_id": book.id}

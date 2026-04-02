@@ -2,7 +2,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from typing import List, Optional
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 
 from app.models.borrow_record import BorrowRecord
 from app.models.book import Book
@@ -32,7 +32,10 @@ def get_book_for_update(db: Session, book_id: int) -> Optional[Book]:
 
 
 def create_borrow(db: Session,book:Book, data: dict) -> BorrowRecord:
-    borrow = BorrowRecord(**data)
+    borrow_date = datetime.now(timezone.utc)
+    due_date = borrow_date + timedelta(days=15)
+
+    borrow = BorrowRecord(**data,borrow_date=borrow_date,due_date=due_date,return_date=None)
     db.add(borrow)
     book.copies_available -= 1
     db.flush()

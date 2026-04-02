@@ -17,8 +17,8 @@ def create_category(db: Session,data: dict)->Category:
     return category
 
 
-def get_all_categories(db: Session)->List[Category]:
-    return db.query(Category).all()
+def get_all_categories(db: Session,skip:int,limit:int)->List[Category]:
+    return db.query(Category).offset(skip).limit(limit).all()
 
 
 def get_category_by_id(db: Session,category_id:int)->Optional[Category]:

@@ -8,12 +8,17 @@ from app.services.member_service import (list_members_service,get_member_service
                                          register_member_service,update_member_service,
                                          deactivate_member_service)
 from app.schemas.member import MemberCreate, MemberUpdate, MemberResponse
+from app.constant import DEFAULT_LIMIT,DEFAULT_SKIP,MAX_LIMIT
 
 router = APIRouter(prefix="/members", tags=["Members"])
 
 
 @router.get("/", response_model=List[MemberResponse])
-def list_members(skip: int = 0,limit: int = 10,db: Session = Depends(get_db)):
+def list_members(
+    skip: int=Query(DEFAULT_SKIP,ge=1,le=5),
+    limit: int = Query(DEFAULT_LIMIT,ge=1,le=MAX_LIMIT),
+    db: Session = Depends(get_db)):
+    
     return list_members_service(db,skip,limit)
 
 

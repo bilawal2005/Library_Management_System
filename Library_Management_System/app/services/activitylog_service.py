@@ -48,12 +48,6 @@ async def get_member_activity_logs_service(
     logs = await ActivityLog.find(
         ActivityLog.member_id == member_id
     ).skip(skip).limit(limit).to_list()
-    if not logs:
-        raise AppException(
-            "No activity logs found for this member",
-            status_code=404
-        )
-
     return logs
 
 

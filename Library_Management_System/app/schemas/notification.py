@@ -19,7 +19,7 @@ class NotificationResponse(BaseModel):
     notification_type: str
     title: str
     message: str
-    metadata: Optional[Dict] = {}
+    metadata: Optional[Dict] = Field(default_factory=dict)
     is_read: bool
     created_at: datetime
 

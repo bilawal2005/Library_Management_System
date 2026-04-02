@@ -33,7 +33,7 @@ def get_authors_helper(db: Session,skip:int =Query(DEFAULT_SKIP,ge=0),limit:int=
     return get_authors(db,skip,limit)
 
 def get_author_helper(db: Session, author_id: int):
-    author = db.query(Author).filter(Author.id == author_id).first()
+    author = get_author_by_id(db,author_id)
     if not author:
         raise AppException("Author not found",status_code=404)
     return author
@@ -53,7 +53,7 @@ async def update_author_helper(db: Session, author_id: int, data: AuthorUpdate)-
 
     return updated_author
 
-async def delete_author_helper(db: Session, author_id: int):
+async def delete_author_helper(db: Session, author_id: int)->dict:
     author = get_author_by_id(db,author_id)
     if not author:
         raise AppException("Author not found",status_code=404)
@@ -67,7 +67,7 @@ async def delete_author_helper(db: Session, author_id: int):
     
     await create_notification(
         member_id=author.id,
-        type="AUTHOR",
+        notification_type="AUTHOR",
         title="Author Deleted",
         message=f"Author '{author.name}' is deleted",
         metadata={"Author_id": author.id}
