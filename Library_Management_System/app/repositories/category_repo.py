@@ -1,9 +1,10 @@
-from sqlalchemy.orm import Session
 from typing import List, Optional
-from sqlalchemy.exc import SQLAlchemyError
 
-from app.models.category import Category
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
 from app.exception import AppException
+from app.models.category import Category
 
 
 def get_category_by_name(db: Session, name: str) -> Optional[Category]:

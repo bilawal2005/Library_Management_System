@@ -1,0 +1,16 @@
+[project]
+name = "library-management"
+version = "1.0.0"
+description = "FastAPI Library Management System"
+authors = [
+    {name = "Bilawal", email = "bilawal8384@gmail.com"}
+]
+
+[tool.black]
+line-length = 88
+
+[tool.isort]
+profile = "black"
+
+[tool.flake8]
+max-line-length = 88

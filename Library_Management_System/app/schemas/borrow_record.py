@@ -1,13 +1,13 @@
+from datetime import datetime
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict
-from typing import Optional
-from datetime import datetime
-from typing import Literal
 
 
 class BorrowRecordCreate(BaseModel):
     book_id: int
     member_id: int
+
 
 class BorrowRecordResponse(BaseModel):
     id: int
@@ -18,4 +18,4 @@ class BorrowRecordResponse(BaseModel):
     return_date: Optional[datetime] = None
     status: Literal["borrowed", "returned", "overdue"]
 
-    model_config = ConfigDict(from_attributes=True) 
+    model_config = ConfigDict(from_attributes=True)

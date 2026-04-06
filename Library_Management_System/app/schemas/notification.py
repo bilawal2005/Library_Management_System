@@ -1,8 +1,9 @@
+from datetime import datetime, timezone
+from typing import Dict, Optional
 
-from pydantic import BaseModel,ConfigDict,Field
-from typing import Optional, Dict
-from datetime import datetime,timezone
 from beanie import PydanticObjectId
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class NotificationCreate(BaseModel):
     member_id: int
@@ -11,7 +12,10 @@ class NotificationCreate(BaseModel):
     message: str
     metadata: Optional[Dict] = None
     is_read: bool = False
-    created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: Optional[datetime] = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
+
 
 class NotificationResponse(BaseModel):
     id: PydanticObjectId
@@ -23,4 +27,4 @@ class NotificationResponse(BaseModel):
     is_read: bool
     created_at: datetime
 
-    model_config=ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)

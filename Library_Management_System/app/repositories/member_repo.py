@@ -1,10 +1,11 @@
-from sqlalchemy.orm import Session
 from typing import List, Optional
-from sqlalchemy.exc import SQLAlchemyError
 
-from app.models.member import Member
-from app.models.borrow_record import BorrowRecord
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
 from app.exception import AppException
+from app.models.borrow_record import BorrowRecord
+from app.models.member import Member
 
 
 def get_members(db: Session, skip: int, limit: int) -> List[Member]:
@@ -30,9 +31,7 @@ def get_member_by_email(db: Session, email: str) -> Optional[Member]:
 
 def get_member_borrow_history(db: Session, member_id: int) -> List[BorrowRecord]:
     try:
-        return db.query(BorrowRecord).filter(
-            BorrowRecord.member_id == member_id
-        ).all()
+        return db.query(BorrowRecord).filter(BorrowRecord.member_id == member_id).all()
     except SQLAlchemyError:
         raise AppException("Database error while fetching borrow history", 500)
 

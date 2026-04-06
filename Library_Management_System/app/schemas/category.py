@@ -1,10 +1,12 @@
+from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
-from typing import Optional
+
 
 class CategoryCreate(BaseModel):
     name: str
     description: Optional[str] = None
+
 
 class CategoryResponse(BaseModel):
     id: int

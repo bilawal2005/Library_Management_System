@@ -1,9 +1,9 @@
-
-
-from sqlalchemy import Column, Integer, String , DateTime, Text
+from sqlalchemy import Column, DateTime, Integer, String, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+
 from app.database import Base
+
 
 class Author(Base):
     __tablename__ = "authors"
@@ -12,7 +12,9 @@ class Author(Base):
     name = Column(String(100), nullable=False)
     email = Column(String(100), nullable=False, unique=True)
     bio = Column(Text)
-    created_at = Column(DateTime,server_default=func.now(),nullable=False)
-    updated_at = Column(DateTime,server_default=func.now(),onupdate=func.now(),nullable=False)
-    
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime, server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
     books = relationship("Book", back_populates="author", cascade="all, delete-orphan")

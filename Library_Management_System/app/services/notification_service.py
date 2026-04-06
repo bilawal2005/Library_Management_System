@@ -1,28 +1,30 @@
 from typing import List
+
 from beanie import PydanticObjectId
 
 from app.documents.notification import Notification
-from app.schemas.notification import NotificationCreate
+from app.exception import AppException, handle_exceptions
 from app.repositories.notification_repo import (
-    get_notifications_by_member, get_notification_by_id,
-    create_notification_in_db, mark_notification_as_read_db,
-    mark_all_notifications_as_read_db, delete_notification_db
+    create_notification_in_db,
+    delete_notification_db,
+    get_notification_by_id,
+    get_notifications_by_member,
+    mark_all_notifications_as_read_db,
+    mark_notification_as_read_db,
 )
-from app.exception import AppException,handle_exceptions
+from app.schemas.notification import NotificationCreate
 
 
 @handle_exceptions("fetching notifications")
 async def get_member_notifications_helper(
-    member_id: int,
-    skip: int = 0,
-    limit: int = 10
+    member_id: int, skip: int = 0, limit: int = 10
 ) -> List[Notification]:
     return await get_notifications_by_member(member_id, skip, limit)
 
 
 @handle_exceptions("marking notification as read")
 async def mark_notification_as_read_helper(
-    notification_id: PydanticObjectId
+    notification_id: PydanticObjectId,
 ) -> Notification:
     notification = await get_notification_by_id(notification_id)
 
@@ -33,9 +35,7 @@ async def mark_notification_as_read_helper(
 
 
 @handle_exceptions("marking all notifications as read")
-async def mark_all_notifications_as_read_helper(
-    member_id: int
-) -> List[Notification]:
+async def mark_all_notifications_as_read_helper(member_id: int) -> List[Notification]:
     return await mark_all_notifications_as_read_db(member_id)
 
 

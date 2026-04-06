@@ -1,29 +1,34 @@
+from typing import List, Optional
 
-from sqlalchemy.orm import Session
-from typing import List,Optional
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.exception import AppException
-from app.models.book import Book
 from app.models.author import Author
+from app.models.book import Book
 
-def get_book_by_id(db:Session,book_id:int)->Optional[Book]:
+
+def get_book_by_id(db: Session, book_id: int) -> Optional[Book]:
     try:
-        return db.query(Book).filter(Book.id==book_id).first()
+        return db.query(Book).filter(Book.id == book_id).first()
     except SQLAlchemyError:
         raise AppException("Database error while fetching book by id", 500)
 
 
-def get_book_by_isbn(db:Session,isbn:str)->Optional[Book]:
+def get_book_by_isbn(db: Session, isbn: str) -> Optional[Book]:
     try:
-        return db.query(Book).filter(Book.isbn==isbn).first()
+        return db.query(Book).filter(Book.isbn == isbn).first()
     except SQLAlchemyError:
         raise AppException("Database error while fetching book by ISBN", 500)
 
 
-def get_books(skip:int,limit:int,
-              db: Session, author_id: Optional[int],
-              category_id: Optional[int]) -> List[Book]:
+def get_books(
+    skip: int,
+    limit: int,
+    db: Session,
+    author_id: Optional[int],
+    category_id: Optional[int],
+) -> List[Book]:
     try:
         query = db.query(Book)
 
@@ -37,9 +42,10 @@ def get_books(skip:int,limit:int,
     except SQLAlchemyError:
         raise AppException("Database error while fetching books", 500)
 
+
 def create_book(db: Session, data: dict) -> Book:
     try:
-        book=Book(**data)
+        book = Book(**data)
         db.add(book)
         db.commit()
         db.refresh(book)
@@ -47,7 +53,6 @@ def create_book(db: Session, data: dict) -> Book:
     except SQLAlchemyError:
         db.rollback()
         raise AppException("Database error while creating book", 500)
-
 
 
 def update_book(db: Session, book: Book, data: dict) -> Book:

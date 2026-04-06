@@ -1,7 +1,9 @@
-from typing import List, Optional
 from datetime import datetime
+from typing import List, Optional
+
 from app.documents.activity_log import ActivityLog
-from app.exception import AppException,handle_exceptions
+from app.exception import AppException, handle_exceptions
+
 
 @handle_exceptions("fetching activity logs")
 async def get_activity_logs_service(
@@ -41,9 +43,12 @@ async def get_member_activity_logs_service(
     limit: int = 10,
 ) -> List[ActivityLog]:
 
-    logs = await ActivityLog.find(
-        ActivityLog.member_id == member_id
-    ).skip(skip).limit(limit).to_list()
+    logs = (
+        await ActivityLog.find(ActivityLog.member_id == member_id)
+        .skip(skip)
+        .limit(limit)
+        .to_list()
+    )
     return logs
 
 
@@ -54,14 +59,15 @@ async def get_book_activity_logs_service(
     limit: int = 10,
 ) -> List[ActivityLog]:
 
-    logs = await ActivityLog.find(
-        ActivityLog.entity_type == "BOOK",
-        ActivityLog.entity_id == book_id
-    ).skip(skip).limit(limit).to_list()
+    logs = (
+        await ActivityLog.find(
+            ActivityLog.entity_type == "BOOK", ActivityLog.entity_id == book_id
+        )
+        .skip(skip)
+        .limit(limit)
+        .to_list()
+    )
 
     if not logs:
-        raise AppException(
-            "No activity logs found for this book",
-            status_code=404
-        )
+        raise AppException("No activity logs found for this book", status_code=404)
     return logs

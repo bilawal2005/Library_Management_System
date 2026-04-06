@@ -1,18 +1,21 @@
-
-from pydantic import BaseModel, EmailStr, ConfigDict
-from typing import Optional
 from datetime import datetime
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, EmailStr
+
 
 class MemberCreate(BaseModel):
     name: str
     email: EmailStr
     phone: Optional[str] = None
 
+
 class MemberUpdate(BaseModel):
     name: Optional[str] = None
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
     is_active: Optional[bool] = None
+
 
 class MemberResponse(BaseModel):
     id: int

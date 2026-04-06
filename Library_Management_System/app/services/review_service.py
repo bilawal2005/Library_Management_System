@@ -1,37 +1,32 @@
-from typing import List
 from statistics import mean
+from typing import List
+
 from beanie import PydanticObjectId
 from sqlalchemy.orm import Session
 
 from app.documents.review import Review
-from app.schemas.review import ReviewCreate, ReviewUpdate
-from app.repositories.review_repo import (
-    get_reviews_by_book,
-    get_review_by_id,
-    create_review_in_db,
-    update_review_in_db,
-    delete_review_in_db,
-    get_all_reviews_by_book
-)
+from app.exception import AppException, handle_exceptions
 from app.repositories.book_repo import get_book_by_id
-from app.exception import AppException,handle_exceptions
+from app.repositories.review_repo import (
+    create_review_in_db,
+    delete_review_in_db,
+    get_all_reviews_by_book,
+    get_review_by_id,
+    get_reviews_by_book,
+    update_review_in_db,
+)
+from app.schemas.review import ReviewCreate, ReviewUpdate
 
 
 @handle_exceptions("fetching reviews")
 async def get_reviews_for_book_service(
-    book_id: int,
-    skip: int = 0,
-    limit: int = 10
+    book_id: int, skip: int = 0, limit: int = 10
 ) -> List[Review]:
     return await get_reviews_by_book(book_id, skip, limit)
 
 
 @handle_exceptions("adding review")
-async def add_review_service(
-    db: Session,
-    book_id: int,
-    review: ReviewCreate
-) -> Review:
+async def add_review_service(db: Session, book_id: int, review: ReviewCreate) -> Review:
     book = get_book_by_id(db, book_id)
     if not book:
         raise AppException("Book not found", status_code=404)
@@ -41,8 +36,7 @@ async def add_review_service(
 
 @handle_exceptions("updating review")
 async def update_review_service(
-    review_id: PydanticObjectId,
-    review: ReviewUpdate
+    review_id: PydanticObjectId, review: ReviewUpdate
 ) -> Review:
     existing_review = await get_review_by_id(review_id)
 
@@ -50,8 +44,7 @@ async def update_review_service(
         raise AppException("Review not found", status_code=404)
 
     return await update_review_in_db(
-        existing_review,
-        review.model_dump(exclude_unset=True)
+        existing_review, review.model_dump(exclude_unset=True)
     )
 
 
