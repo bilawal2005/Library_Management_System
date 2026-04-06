@@ -12,15 +12,19 @@ restart:
 migrate:
 	alembic upgrade head
 
-makemigration:
+migration:
 	alembic revision --autogenerate -m "new migration"
+
+env-init:
+	cp .env.example .env
 
 run:
 	uvicorn app.main:app --reload
 
 install:
-	pip install -r requirements.txt
-
+	pip install --upgrade pip
+	pip install -e .[dev]
+	
 format:
 	black .
 	isort .

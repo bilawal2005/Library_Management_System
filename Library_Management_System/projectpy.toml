@@ -6,6 +6,25 @@ authors = [
     {name = "Bilawal", email = "bilawal8384@gmail.com"}
 ]
 
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "sqlalchemy",
+    "alembic",
+    "pydantic-settings",
+    "python-multipart",
+    "psycopg2-binary",
+    "beanie",
+    "motor"
+]
+
+[project.optional-dependencies]
+dev = [
+    "black",
+    "isort",
+    "flake8",
+]
+
 [tool.black]
 line-length = 88
 
