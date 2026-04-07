@@ -19,8 +19,8 @@ router = APIRouter(prefix="/members", tags=["Members"])
 
 @router.get("/", response_model=List[MemberResponse])
 def list_members(
-    skip: int = Query(DEFAULT_SKIP, ge=1, le=5),
-    limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
+    skip: int = Query(DEFAULT_SKIP, ge=0),
+    limit: int = Query(DEFAULT_LIMIT, ge=0, le=MAX_LIMIT),
     db: Session = Depends(get_db),
 ):
 

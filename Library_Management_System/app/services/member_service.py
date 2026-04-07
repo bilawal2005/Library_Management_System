@@ -8,7 +8,7 @@ from app.models.member import Member
 from app.repositories.member_repo import (
     create_member,
     deactivate_member,
-    get_member_borrow_history,
+    get_member_with_borrow_history,
     get_member_by_email,
     get_member_by_id,
     get_members,
@@ -28,12 +28,9 @@ def list_members_service(db: Session, skip: int = 0, limit: int = 10) -> List[Me
 
 def get_member_service(db: Session, member_id: int) -> Member:
     try:
-        member = get_member_by_id(db, member_id)
+        member = get_member_with_borrow_history(db,member_id)
         if not member:
             raise AppException("Member not found", status_code=404)
-
-        borrow_history = get_member_borrow_history(db, member_id)
-        member.borrow_history = borrow_history
 
         return member
 
@@ -51,15 +48,12 @@ async def register_member_service(db: Session, member: MemberCreate) -> Member:
 
         new_member = create_member(db, member.model_dump())
 
-        try:
-            await log_action(
-                action="REGISTER",
-                entity_type="MEMBER",
-                entity_id=new_member.id,
-                details={"email": new_member.email},
-            )
-        except Exception as e:
-            raise AppException(f"Logging failed: {str(e)}", 500)
+        await log_action(
+            action="REGISTER",
+            entity_type="MEMBER",
+            entity_id=new_member.id,
+            details={"email": new_member.email},
+        )
 
         return new_member
 
@@ -81,15 +75,14 @@ async def update_member_service(
             db, db_member, member_data.model_dump(exclude_unset=True)
         )
 
-        try:
-            await create_notification(
-                member_id=db_member.id,
-                notification_type="UPDATE",
-                title="Profile Updated",
-                message=f"{updated_member.name} profile has been updated successfully",
-            )
-        except Exception as e:
-            raise AppException(f"Notification failed: {str(e)}", 500)
+        
+        await create_notification(
+            member_id=db_member.id,
+            notification_type="UPDATE",
+            title="Profile Updated",
+            message=f"{updated_member.name} profile has been updated successfully",
+        )
+        
 
         return updated_member
 
@@ -107,15 +100,12 @@ async def deactivate_member_service(db: Session, member_id: int) -> dict:
 
         deactivate_member(db, db_member)
 
-        try:
-            await create_notification(
-                member_id=db_member.id,
-                notification_type="DEACTIVATE",
-                title="Account Deactivated",
-                message=f"{db_member.name} account has been deactivated",
-            )
-        except Exception as e:
-            raise AppException(f"Notification failed: {str(e)}", 500)
+        await create_notification(
+            member_id=db_member.id,
+            notification_type="DEACTIVATE",
+            title="Account Deactivated",
+            message=f"{db_member.name} account has been deactivated",
+        )
 
         return {"detail": "Member deactivated successfully"}
 

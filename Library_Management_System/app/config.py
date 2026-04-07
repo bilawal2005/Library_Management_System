@@ -1,29 +1,20 @@
-import os
-from pathlib import Path
 
-from dotenv import load_dotenv
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+from pydantic_settings import BaseSettings
 
 
-class Settings:
-    # PostgreSQL
-    POSTGRES_DB_URL: str = os.getenv(
-        "POSTGRES_DB_URL", "postgresql://user:password@localhost/library_db"
-    )
+class Settings(BaseSettings):
+    POSTGRES_DB_URL: str
 
-    # MongoDB
-    MONGO_DB_URL: str = os.getenv("MONGO_DB_URL", "mongodb://localhost:27017")
-    MONGO_DB_NAME: str = os.getenv("MONGO_DB_NAME", "library_db")
+    MONGO_DB_URL: str
+    MONGO_DB_NAME: str 
 
-    # FastAPI
-    APP_TITLE: str = "Library Management System"
-    APP_DESCRIPTION: str = (
-        "API for managing books, authors, members, and borrow records in the library"
-    )
-    APP_VERSION: str = "1.0.0"
+    APP_TITLE: str
+    APP_DESCRIPTION: str
 
+    class Config:
+        env_file=".env"
+        env_file_encoding="utf-8"
+        extra="ignore"
 
 # Instantiate settings
 settings = Settings()

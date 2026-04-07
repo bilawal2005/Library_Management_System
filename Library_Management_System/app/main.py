@@ -6,28 +6,32 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.v1.routers import router as apirouter
 from app.database import engine
+import asyncio
 from app.exception import AppException, app_exception_handler, generic_exception_handler
 from app.mongodb import close_mongo, init_mongo
-
+from app.config import settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application startup and shutdown context."""
-    await init_mongo()
+    await init_mongo(app)
     try:
-        with engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
+        await asyncio.to_thread(check_postgres_connection)
     except SQLAlchemyError as e:
         raise RuntimeError(f"Postgres connection failed: {e}")
     try:
         yield
     finally:
-        close_mongo()
+        close_mongo(app)
 
+def check_postgres_connection():
+    """Synchronous Postgres check."""
+    with engine.connect() as conn:
+        conn.execute(text("SELECT 1"))
 
 app = FastAPI(
-    title="Library Management System",
-    description="API for managing books, authors, members, and borrow records in the library",
+    title=settings.APP_TITLE,
+    description=settings.APP_DESCRIPTION,
     lifespan=lifespan,
 )
 

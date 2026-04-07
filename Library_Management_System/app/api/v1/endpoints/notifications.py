@@ -4,7 +4,7 @@ from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, Query
 
 from app.constant import DEFAULT_LIMIT, DEFAULT_SKIP, MAX_LIMIT
-from app.schemas.notification import NotificationCreate, NotificationResponse
+from app.schemas.notification import  NotificationResponse
 from app.services.notification_service import (
     create_notification,
     delete_notification_helper,

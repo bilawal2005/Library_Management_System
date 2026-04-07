@@ -49,27 +49,23 @@ async def create_book_service(db: Session, book: BookCreate) -> Book:
         if existing:
             raise AppException("ISBN already exists", status_code=409)
         new_book = create_book(db, book.model_dump())
-        try:
-            await log_action(
-                action="CREATE",
-                entity_type="BOOK",
-                entity_id=new_book.id,
-                member_id=new_book.author_id,
-                details={"title": new_book.title},
-            )
-        except Exception as e:
-            raise AppException(f"Logging failed: {str(e)}", 500)
-        try:
-            await create_notification(
-                member_id=new_book.author_id,
-                notification_type="NEW_BOOK",
-                title="New Book Added",
-                message=f"New book '{new_book.title}' is available",
-                metadata={"book_id": new_book.id},
-                owner="lala",
-            )
-        except Exception as e:
-            raise AppException(f"Notification failed: {str(e)}", 500)
+
+        await log_action(
+            action="CREATE",
+            entity_type="BOOK",
+            entity_id=new_book.id,
+            member_id=new_book.author_id,
+            details={"title": new_book.title},
+        )
+
+        await create_notification(
+            member_id=new_book.author_id,
+            notification_type="NEW_BOOK",
+            title="New Book Added",
+            message=f"New book '{new_book.title}' is available",
+            metadata={"book_id": new_book.id}
+        )
+        
         return new_book
     except AppException:
         raise
@@ -85,20 +81,17 @@ async def update_book_service(db: Session, book_id: int, book_data: BookUpdate) 
         updated_book = update_book(
             db, db_book, book_data.model_dump(exclude_unset=True)
         )
-        try:
-            await log_action(
-                action="UPDATE",
-                entity_type="BOOK",
-                entity_id=db_book.id,
-                member_id=db_book.author_id,
-                details={
-                    "updated_fields": list(
-                        book_data.model_dump(exclude_unset=True).keys()
-                    )
-                },
-            )
-        except Exception as e:
-            raise AppException(f"Logging failed: {str(e)}", 500)
+        await log_action(
+            action="UPDATE",
+            entity_type="BOOK",
+            entity_id=db_book.id,
+            member_id=db_book.author_id,
+            details={
+                "updated_fields": list(
+                    book_data.model_dump(exclude_unset=True).keys()
+                )
+            },
+        )
         return updated_book
     except AppException:
         raise
@@ -112,16 +105,15 @@ async def delete_book_service(db: Session, book_id: int) -> dict:
         if not db_book:
             raise AppException("Book not found", status_code=404)
         delete_book(db, db_book)
-        try:
-            await log_action(
-                action="DELETE",
-                entity_type="BOOK",
-                entity_id=book_id,
-                member_id=db_book.author_id,
-                details={"message": "Book deleted"},
-            )
-        except Exception as e:
-            raise AppException(f"Logging failed: {str(e)}", 500)
+
+        await log_action(
+            action="DELETE",
+            entity_type="BOOK",
+            entity_id=book_id,
+            member_id=db_book.author_id,
+            details={"message": "Book deleted"},
+        )
+
 
         return {"detail": "Book deleted successfully"}
     except AppException:

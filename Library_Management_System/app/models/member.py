@@ -1,6 +1,6 @@
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, text
 from sqlalchemy.sql import func
-
+from sqlalchemy.orm import relationship
 from app.database import Base
 
 
@@ -13,3 +13,4 @@ class Member(Base):
     phone = Column(String(15))
     membership_date = Column(DateTime, server_default=func.now(), nullable=False)
     is_active = Column(Boolean, server_default=text("true"), nullable=False)
+    borrow_history=relationship("BorrowRecord",back_populates="member")

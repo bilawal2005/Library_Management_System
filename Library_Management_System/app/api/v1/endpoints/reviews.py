@@ -24,24 +24,24 @@ async def get_reviews_for_book(
     skip: int = Query(DEFAULT_SKIP, ge=0),
     limit: int = Query(DEFAULT_LIMIT, ge=0, le=MAX_LIMIT),
 ):
-    return get_reviews_for_book_service(book_id, skip, limit)
+    return await get_reviews_for_book_service(book_id, skip, limit)
 
 
 @router.post("/books/{book_id}/reviews", response_model=ReviewResponse)
 async def add_review(book_id: int, review: ReviewCreate, db: Session = Depends(get_db)):
-    return add_review_service(db, book_id, review)
+    return await add_review_service(db, book_id, review)
 
 
 @router.put("/{review_id}", response_model=ReviewResponse)
 async def update_review(review_id: PydanticObjectId, review: ReviewUpdate):
-    return update_review_service(review_id, review)
+    return await update_review_service(review_id, review)
 
 
 @router.delete("/{review_id}")
 async def delete_review(review_id: PydanticObjectId):
-    return delete_review_service(review_id)
+    return await delete_review_service(review_id)
 
 
 @router.get("/books/{book_id}/reviews/stats")
 async def get_review_stats(book_id: int):
-    return get_review_stats_service(book_id)
+    return await get_review_stats_service(book_id)

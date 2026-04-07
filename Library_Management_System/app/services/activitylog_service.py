@@ -23,9 +23,9 @@ async def get_activity_logs_service(
         conditions.append(ActivityLog.action == action)
     if entity_type:
         conditions.append(ActivityLog.entity_type == entity_type)
-    if entity_id:
+    if entity_id is not None:
         conditions.append(ActivityLog.entity_id == entity_id)
-    if member_id:
+    if member_id is not None:
         conditions.append(ActivityLog.member_id == member_id)
     if start_date:
         conditions.append(ActivityLog.timestamp >= start_date)
@@ -68,6 +68,4 @@ async def get_book_activity_logs_service(
         .to_list()
     )
 
-    if not logs:
-        raise AppException("No activity logs found for this book", status_code=404)
     return logs

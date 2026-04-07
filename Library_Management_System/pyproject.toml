@@ -12,6 +12,7 @@ dependencies = [
     "sqlalchemy",
     "alembic",
     "pydantic-settings",
+    "pydantic[email]",
     "python-multipart",
     "psycopg2-binary",
     "beanie",

@@ -1,71 +1,41 @@
 from typing import List
 
 from pydantic import EmailStr
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.exception import AppException
 from app.models.author import Author
-from app.models.book import Book
+from app.repositories.book_repo import count_books_by_author
 
 
 def get_author_by_email(db: Session, email: EmailStr) -> Author:
-    try:
-        return db.query(Author).filter(Author.email == email).first()
-    except SQLAlchemyError:
-        raise AppException("Database error while fetching author by email", 500)
+    return db.query(Author).filter(Author.email == email).first()
 
 
 def create_author(db: Session, data: dict) -> Author:
-    try:
-        newAuthor = Author(**data)
-        db.add(newAuthor)
-        db.commit()
-        db.refresh(newAuthor)
-        return newAuthor
-    except SQLAlchemyError:
-        db.rollback()
-        raise AppException("Database error while creating author", 500)
+    new_author = Author(**data)
+    db.add(new_author)
+    db.flush()
+    return new_author
+    
 
 
 def get_authors(db: Session, skip: int, limit: int) -> List[Author]:
-    try:
-        return db.query(Author).offset(skip).limit(limit).all()
-    except SQLAlchemyError:
-        raise AppException("Database error while fetching author", 500)
+    return db.query(Author).offset(skip).limit(limit).all()
 
 
 def get_author_by_id(db: Session, author_id: int) -> Author:
-    try:
-        return db.query(Author).filter(Author.id == author_id).first()
-    except SQLAlchemyError:
-        raise AppException("Database error while fetching author by id", 500)
+    return db.query(Author).filter(Author.id == author_id).first()
 
 
 def update_author(db: Session, author: Author, update_data: dict) -> Author:
-    try:
-        for key, value in update_data.items():
-            setattr(author, key, value)
+    for key, value in update_data.items():
+        setattr(author, key, value)
 
-        db.commit()
-        db.refresh(author)
-        return author
-    except SQLAlchemyError:
-        db.rollback()
-        raise AppException("Database error while updating author", 500)
+    db.flush()
+    return author
 
 
 def delete_author(db: Session, author: Author):
-    try:
-        db.delete(author)
-        db.commit()
-    except SQLAlchemyError:
-        db.rollback()
-        raise AppException("Database error while deleting author", 500)
+    db.delete(author)
+    db.flush()
 
-
-def count_books_by_author(db: Session, author_id: int) -> int:
-    try:
-        return db.query(Book).filter(Book.author_id == author_id).count()
-    except SQLAlchemyError:
-        raise AppException("Database error while counting books for author", 500)

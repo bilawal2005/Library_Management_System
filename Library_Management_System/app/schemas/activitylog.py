@@ -2,16 +2,7 @@ from datetime import datetime
 from typing import Dict, Optional
 
 from beanie import PydanticObjectId
-from pydantic import BaseModel, ConfigDict
-
-# class ActivityLogCreate(BaseModel):
-#     action: str
-#     entity_type: str
-#     entity_id: int
-#     member_id: int
-#     details: Optional[Dict] = None
-#     ip_address: Optional[str] = None
-#     timestamp: Optional[datetime] = datetime.now()
+from pydantic import BaseModel, ConfigDict,Field
 
 
 class ActivityLogResponse(BaseModel):
@@ -20,7 +11,7 @@ class ActivityLogResponse(BaseModel):
     entity_type: str
     entity_id: int
     member_id: int
-    details: Optional[Dict] = {}
+    details: Optional[Dict] = Field(default_factory=dict)
     ip_address: Optional[str] = None
     timestamp: datetime
 

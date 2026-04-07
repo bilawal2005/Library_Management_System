@@ -50,6 +50,6 @@ async def delete_notification_helper(notification_id: PydanticObjectId):
 
 
 @handle_exceptions("creating notification")
-async def create_notification(**dataa) -> Notification:
-    data = NotificationCreate(**dataa)
+async def create_notification(**kwargs) -> Notification:
+    data = NotificationCreate(**kwargs)
     return await create_notification_in_db(data.model_dump())

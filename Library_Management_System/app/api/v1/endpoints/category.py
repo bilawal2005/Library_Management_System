@@ -1,6 +1,6 @@
 from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends,Query
 from sqlalchemy.orm import Session
 
 from app.dependencies.database import get_db
@@ -10,6 +10,7 @@ from app.services.category_service import (
     delete_category_service,
     get_categories_service,
 )
+from app.constant import DEFAULT_LIMIT,DEFAULT_SKIP,MAX_LIMIT
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 
@@ -20,8 +21,10 @@ def create_category(category: CategoryCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=List[CategoryResponse])
-def list_categories(db: Session = Depends(get_db)):
-    return get_categories_service(db)
+def list_categories(db: Session = Depends(get_db),
+                    skip: int = Query(DEFAULT_SKIP, ge=0),
+                    limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT)):
+    return get_categories_service(db,skip,limit)
 
 
 @router.delete("/{category_id}")

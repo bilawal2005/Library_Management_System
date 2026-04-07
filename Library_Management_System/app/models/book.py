@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String,text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -14,7 +14,7 @@ class Book(Base):
     author_id = Column(Integer, ForeignKey("authors.id"), nullable=False)
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=False)
     published_year = Column(Integer)
-    copies_available = Column(Integer, nullable=False, default=1)
+    copies_available = Column(Integer, nullable=False, server_default=text("1"))
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     updated_at = Column(
         DateTime, server_default=func.now(), onupdate=func.now(), nullable=False

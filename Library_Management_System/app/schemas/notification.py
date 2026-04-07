@@ -12,9 +12,6 @@ class NotificationCreate(BaseModel):
     message: str
     metadata: Optional[Dict] = None
     is_read: bool = False
-    created_at: Optional[datetime] = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
-    )
 
 
 class NotificationResponse(BaseModel):

@@ -12,7 +12,7 @@ from app.repositories.borrow_repo import (
     get_borrow_by_id,
     get_borrow_records,
     get_overdue_books,
-    return_borrow,
+    return_borrow,mark_books_overdue
 )
 from app.schemas.borrow_record import BorrowRecordCreate
 from app.utils.logger import log_action
@@ -44,27 +44,23 @@ async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> Borrow
 
         new_borrow = create_borrow(db, book, borrow.model_dump())
 
-        try:
-            await log_action(
-                action="BORROW",
-                entity_type="BOOK",
-                entity_id=book.id,
-                member_id=member.id,
-                details={"borrow_id": new_borrow.id},
-            )
-        except Exception as e:
-            raise AppException(f"Logging failed: {str(e)}", 500)
+        await log_action(
+            action="BORROW",
+            entity_type="BOOK",
+            entity_id=book.id,
+            member_id=member.id,
+            details={"borrow_id": new_borrow.id},
+        )
 
-        try:
-            await create_notification(
-                member_id=member.id,
-                notification_type="BORROW",
-                title="Book Borrowed",
-                message=f"You borrowed '{book.title}'",
-                metadata={"book_id": book.id},
-            )
-        except Exception as e:
-            raise AppException(f"Notification failed: {str(e)}", 500)
+        
+        await create_notification(
+            member_id=member.id,
+            notification_type="BORROW",
+            title="Book Borrowed",
+            message=f"You borrowed '{book.title}'",
+            metadata={"book_id": book.id},
+        )
+        
 
         return new_borrow
 
@@ -89,27 +85,23 @@ async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
 
         updated_borrow = return_borrow(db, borrow_record, book)
 
-        try:
-            await log_action(
-                action="RETURN",
-                entity_type="BOOK",
-                entity_id=book.id,
-                member_id=borrow_record.member_id,
-                details={"borrow_id": borrow_record.id},
-            )
-        except Exception as e:
-            raise AppException(f"Logging failed: {str(e)}", 500)
+        await log_action(
+            action="RETURN",
+            entity_type="BOOK",
+            entity_id=book.id,
+            member_id=borrow_record.member_id,
+            details={"borrow_id": borrow_record.id},
+        )
 
-        try:
-            await create_notification(
-                member_id=borrow_record.member_id,
-                notification_type="RETURN",
-                title="Book Returned",
-                message=f"You returned '{book.title}'",
-                metadata={"book_id": book.id},
-            )
-        except Exception as e:
-            raise AppException(f"Notification failed: {str(e)}", 500)
+        
+        await create_notification(
+            member_id=borrow_record.member_id,
+            notification_type="RETURN",
+            title="Book Returned",
+            message=f"You returned '{book.title}'",
+            metadata={"book_id": book.id},
+        )
+        
 
         return updated_borrow
 
@@ -122,6 +114,8 @@ async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
 def get_overdue_books_service(db: Session) -> List[BorrowRecord]:
     try:
         now = datetime.now(timezone.utc)
-        return get_overdue_books(db, now)
+        over_due_books=get_overdue_books(db, now)
+        mark_books_overdue(over_due_books)
+        return over_due_books
     except Exception:
         raise AppException("Something went wrong while fetching overdue books", 500)

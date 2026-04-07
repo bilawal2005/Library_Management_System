@@ -43,6 +43,6 @@ async def update_author(
     return await update_author_helper(db, author_id, data)
 
 
-@router.delete("/{author_id}")
+@router.delete("/{author_id}",response_model=dict)
 async def delete_author(author_id: int, db: Session = Depends(get_db)):
     return await delete_author_helper(db, author_id)

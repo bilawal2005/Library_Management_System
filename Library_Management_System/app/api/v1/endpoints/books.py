@@ -42,7 +42,7 @@ def list_books(
 
 
 @router.get("/{id}", response_model=BookResponse)
-def get_book(id: int, db: Session = Depends(get_db)):
+def get_book(book_id: int, db: Session = Depends(get_db)):
     return get_book_service(db, id)
 
 

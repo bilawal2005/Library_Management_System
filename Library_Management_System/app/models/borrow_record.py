@@ -1,5 +1,5 @@
 from sqlalchemy import Column, DateTime, Enum, ForeignKey, Integer
-from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 
 from app.database import Base
 
@@ -16,3 +16,4 @@ class BorrowRecord(Base):
     status = Column(
         Enum("borrowed", "returned", "overdue", name="borrow_status"), nullable=False
     )
+    member=relationship("Member",back_populates="borrow_history")

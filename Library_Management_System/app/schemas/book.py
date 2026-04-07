@@ -1,15 +1,15 @@
 from datetime import datetime
 from typing import Annotated, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, constr
+from pydantic import BaseModel, ConfigDict, Field
 
 ISBN_TYPE = Annotated[
     str,
     Field(
         ...,
-        pattern=r"^\d{4}-\d{8}$",
-        description="Custom ISBN format: 8 digits, dash, 4 digits",
-    ),
+        pattern=r"^\d{13}$",
+        description="Standard ISBN-13 format: 13 digits without dashes",
+    )
 ]
 
 
@@ -24,7 +24,7 @@ class BookCreate(BaseModel):
 
 class BookUpdate(BaseModel):
     title: Optional[str] = None
-    isbn: Optional[ISBN_TYPE]
+    isbn: Optional[ISBN_TYPE]=None
     author_id: Optional[int] = None
     category_id: Optional[int] = None
     published_year: Optional[int] = None
