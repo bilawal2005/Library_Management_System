@@ -1,11 +1,11 @@
-from typing import List
 
-from fastapi import APIRouter, Depends, Query
+
+from fastapi import Depends, Query
 from sqlalchemy.orm import Session
 
 from app.constant import DEFAULT_LIMIT, DEFAULT_SKIP, MAX_LIMIT
 from app.dependencies.database import get_db
-from app.schemas.member import MemberCreate, MemberResponse, MemberUpdate
+from app.schemas.member import MemberCreate, MemberUpdate
 from app.services.member_service import (
     deactivate_member_service,
     get_member_service,
@@ -14,10 +14,7 @@ from app.services.member_service import (
     update_member_service,
 )
 
-router = APIRouter(prefix="/members", tags=["Members"])
 
-
-@router.get("/", response_model=List[MemberResponse])
 def list_members(
     skip: int = Query(DEFAULT_SKIP, ge=0),
     limit: int = Query(DEFAULT_LIMIT, ge=0, le=MAX_LIMIT),
@@ -27,21 +24,18 @@ def list_members(
     return list_members_service(db, skip, limit)
 
 
-@router.get("/{id}", response_model=MemberResponse)
 def get_member(id: int, db: Session = Depends(get_db)):
     return get_member_service(db, id)
 
 
-@router.post("/", response_model=MemberResponse)
 async def register_member(member: MemberCreate, db: Session = Depends(get_db)):
     return await register_member_service(db, member)
 
 
-@router.put("/{id}", response_model=MemberResponse)
+
 async def update_member(id: int, member: MemberUpdate, db: Session = Depends(get_db)):
     return await update_member_service(db, id, member)
 
 
-@router.patch("/{id}/deactivate")
 async def deactivate_member(id: int, db: Session = Depends(get_db)):
     return await deactivate_member_service(db, id)

@@ -1,19 +1,13 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import  Optional
 
-from fastapi import APIRouter
-
-from app.schemas.activitylog import ActivityLogResponse
 from app.services.activitylog_service import (
     get_activity_logs_service,
     get_book_activity_logs_service,
     get_member_activity_logs_service,
 )
 
-router = APIRouter(prefix="/logs", tags=["Activity Logs"])
 
-
-@router.get("/", response_model=List[ActivityLogResponse])
 async def get_activity_logs(
     action: Optional[str] = None,
     entity_type: Optional[str] = None,
@@ -31,7 +25,6 @@ async def get_activity_logs(
     return logs
 
 
-@router.get("/member/{member_id}", response_model=List[ActivityLogResponse])
 async def get_member_activity_logs(
     member_id: int,
     skip: int = 0,
@@ -40,7 +33,6 @@ async def get_member_activity_logs(
     return await get_member_activity_logs_service(member_id, skip, limit)
 
 
-@router.get("/book/{book_id}", response_model=List[ActivityLogResponse])
 async def get_book_activity_logs(
     book_id: int,
     skip: int = 0,

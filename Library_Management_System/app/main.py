@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.api.v1.routers import router as apirouter
+from app.api.v1.routers import get_main_router
 from app.database import engine
 import asyncio
 from app.exception import AppException, app_exception_handler, generic_exception_handler
@@ -35,7 +35,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.include_router(apirouter, prefix="/api/v1")
+app.include_router(get_main_router())
 
 app.add_exception_handler(AppException, app_exception_handler)
 app.add_exception_handler(Exception, generic_exception_handler)
