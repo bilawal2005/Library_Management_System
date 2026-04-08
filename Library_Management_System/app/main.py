@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -6,10 +7,14 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.v1.routers import get_main_router
 from app.database import engine
-import asyncio
-from app.exception import AppException, app_exception_handler, generic_exception_handler
+from app.exception import (
+    AppException,
+    app_exception_handler,
+    generic_exception_handler,
+)
 from app.mongodb import close_mongo, init_mongo
 from app.config import settings
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -24,10 +29,12 @@ async def lifespan(app: FastAPI):
     finally:
         close_mongo(app)
 
+
 def check_postgres_connection():
     """Synchronous Postgres check."""
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
+
 
 app = FastAPI(
     title=settings.APP_TITLE,

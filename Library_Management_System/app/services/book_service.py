@@ -63,9 +63,9 @@ async def create_book_service(db: Session, book: BookCreate) -> Book:
             notification_type="NEW_BOOK",
             title="New Book Added",
             message=f"New book '{new_book.title}' is available",
-            metadata={"book_id": new_book.id}
+            metadata={"book_id": new_book.id},
         )
-        
+
         return new_book
     except AppException:
         raise
@@ -73,7 +73,9 @@ async def create_book_service(db: Session, book: BookCreate) -> Book:
         raise AppException("Something went wrong while creating book", 500)
 
 
-async def update_book_service(db: Session, book_id: int, book_data: BookUpdate) -> Book:
+async def update_book_service(
+    db: Session, book_id: int, book_data: BookUpdate
+) -> Book:
     try:
         db_book = get_book_by_id(db, book_id)
         if not db_book:
@@ -113,7 +115,6 @@ async def delete_book_service(db: Session, book_id: int) -> dict:
             member_id=db_book.author_id,
             details={"message": "Book deleted"},
         )
-
 
         return {"detail": "Book deleted successfully"}
     except AppException:

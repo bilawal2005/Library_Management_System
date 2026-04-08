@@ -1,10 +1,9 @@
-
-from fastapi import  Depends, Query
+from fastapi import Depends, Query
 from sqlalchemy.orm import Session
 
 from app.constant import DEFAULT_LIMIT, DEFAULT_SKIP, MAX_LIMIT
 from app.dependencies.database import get_db
-from app.schemas.author import AuthorCreate,  AuthorUpdate
+from app.schemas.author import AuthorCreate, AuthorUpdate
 from app.services.author_service import (
     create_author_helper,
     delete_author_helper,
@@ -14,14 +13,13 @@ from app.services.author_service import (
 )
 
 
-
 async def create_author(author: AuthorCreate, db: Session = Depends(get_db)):
     return await create_author_helper(db, author)
 
 
 def get_authors(
     db: Session = Depends(get_db),
-    skip: int = Query(DEFAULT_SKIP, ge=0),
+    skip: int = Query(DEFAULT_SKIP, ge=1, le=MAX_LIMIT),
     limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
 ):
     return get_authors_helper(db, skip, limit)

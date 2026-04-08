@@ -3,7 +3,6 @@ from typing import List
 from sqlalchemy.orm import Session
 
 from app.exception import AppException
-from app.models.borrow_record import BorrowRecord
 from app.models.member import Member
 from app.repositories.member_repo import (
     create_member,
@@ -19,7 +18,9 @@ from app.services.notification_service import create_notification
 from app.utils.logger import log_action
 
 
-def list_members_service(db: Session, skip: int = 0, limit: int = 10) -> List[Member]:
+def list_members_service(
+    db: Session, skip: int = 0, limit: int = 10
+) -> List[Member]:
     try:
         return get_members(db, skip, limit)
     except Exception:
@@ -28,7 +29,7 @@ def list_members_service(db: Session, skip: int = 0, limit: int = 10) -> List[Me
 
 def get_member_service(db: Session, member_id: int) -> Member:
     try:
-        member = get_member_with_borrow_history(db,member_id)
+        member = get_member_with_borrow_history(db, member_id)
         if not member:
             raise AppException("Member not found", status_code=404)
 
@@ -51,6 +52,7 @@ async def register_member_service(db: Session, member: MemberCreate) -> Member:
         await log_action(
             action="REGISTER",
             entity_type="MEMBER",
+            member_id=new_member.id,
             entity_id=new_member.id,
             details={"email": new_member.email},
         )
@@ -60,7 +62,9 @@ async def register_member_service(db: Session, member: MemberCreate) -> Member:
     except AppException:
         raise
     except Exception:
-        raise AppException("Something went wrong while registering member", 500)
+        raise AppException(
+            "Something went wrong while registering member", 500
+        )
 
 
 async def update_member_service(
@@ -75,14 +79,15 @@ async def update_member_service(
             db, db_member, member_data.model_dump(exclude_unset=True)
         )
 
-        
         await create_notification(
             member_id=db_member.id,
             notification_type="UPDATE",
             title="Profile Updated",
-            message=f"{updated_member.name} profile has been updated successfully",
+            message=(
+                f"{updated_member.name} "
+                "profile has been updated successfully"
+            )
         )
-        
 
         return updated_member
 
@@ -112,4 +117,6 @@ async def deactivate_member_service(db: Session, member_id: int) -> dict:
     except AppException:
         raise
     except Exception:
-        raise AppException("Something went wrong while deactivating member", 500)
+        raise AppException(
+            "Something went wrong while deactivating member", 500
+        )

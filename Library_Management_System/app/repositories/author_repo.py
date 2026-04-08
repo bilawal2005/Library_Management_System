@@ -4,7 +4,6 @@ from pydantic import EmailStr
 from sqlalchemy.orm import Session
 
 from app.models.author import Author
-from app.repositories.book_repo import count_books_by_author
 
 
 def get_author_by_email(db: Session, email: EmailStr) -> Author:
@@ -16,7 +15,6 @@ def create_author(db: Session, data: dict) -> Author:
     db.add(new_author)
     db.flush()
     return new_author
-    
 
 
 def get_authors(db: Session, skip: int, limit: int) -> List[Author]:
@@ -38,4 +36,3 @@ def update_author(db: Session, author: Author, update_data: dict) -> Author:
 def delete_author(db: Session, author: Author):
     db.delete(author)
     db.flush()
-

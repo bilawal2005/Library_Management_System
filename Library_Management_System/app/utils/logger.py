@@ -7,6 +7,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 async def log_action(
     action: str,
     entity_type: str,

@@ -14,6 +14,7 @@ class BorrowRecord(Base):
     due_date = Column(DateTime, nullable=False)
     return_date = Column(DateTime)
     status = Column(
-        Enum("borrowed", "returned", "overdue", name="borrow_status"), nullable=False
+        Enum("borrowed", "returned", "overdue", name="borrow_status"),
+        nullable=False,
     )
-    member=relationship("Member",back_populates="borrow_history")
+    member = relationship("Member", back_populates="borrow_history")

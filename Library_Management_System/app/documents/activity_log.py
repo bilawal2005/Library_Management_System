@@ -13,7 +13,9 @@ class ActivityLog(Document):
     member_id: int
     details: Optional[Dict] = None
     ip_address: Optional[str] = None
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
 
     class Settings:
         name = "activity_logs"

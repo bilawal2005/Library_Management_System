@@ -8,15 +8,16 @@ from app.documents.notification import Notification
 from app.documents.review import Review
 
 
-
-async def init_mongo(app:FastAPI):
+async def init_mongo(app: FastAPI):
     """Initialize MongoDB client and Beanie once during app startup."""
     app.state.mongo_client = AsyncIOMotorClient(settings.MONGO_DB_URL)
     db = app.state.mongo_client[settings.MONGO_DB_NAME]
-    await init_beanie(database=db, document_models=[Review, ActivityLog, Notification])
+    await init_beanie(
+        database=db, document_models=[Review, ActivityLog, Notification]
+    )
 
 
-def close_mongo(app:FastAPI):
+def close_mongo(app: FastAPI):
     """Close MongoDB client at app shutdown."""
     client = getattr(app.state, "mongo_client", None)
 

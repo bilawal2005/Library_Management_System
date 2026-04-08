@@ -26,7 +26,9 @@ async def get_reviews_for_book_service(
 
 
 @handle_exceptions("adding review")
-async def add_review_service(db: Session, book_id: int, review: ReviewCreate) -> Review:
+async def add_review_service(
+    db: Session, book_id: int, review: ReviewCreate
+) -> Review:
     book = get_book_by_id(db, book_id)
     if not book:
         raise AppException("Book not found", status_code=404)

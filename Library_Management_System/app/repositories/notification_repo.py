@@ -28,28 +28,23 @@ async def create_notification_in_db(data: dict) -> Notification:
     return notification
 
 
-async def mark_notification_as_read_db(notification: Notification) -> Notification:
+async def mark_notification_as_read_db(
+    notification: Notification,
+) -> Notification:
     notification.is_read = True
     await notification.save()
     return notification
 
 
-async def mark_all_notifications_as_read_db(member_id: int) -> List[Notification]:
-    notifications = await Notification.find(
-        {"member_id": member_id, "is_read": False}
-    ).to_list()
+async def mark_all_notifications_as_read_db(
+    member_id: int,
+) -> List[Notification]:
 
-    if notifications:
-        await Notification.find(
-            {"member_id": member_id, "is_read": False}
-        ).update({"$set": {"is_read": True}})
+    await Notification.find({"member_id": member_id, "is_read": False}).update(
+        {"$set": {"is_read": True}}
+    )
 
-    for notification in notifications:
-        notification.is_read = True 
-
-
-    return notifications
-
+    return await Notification.find({"member_id": member_id}).to_list()
 
 
 async def delete_notification_db(notification: Notification):

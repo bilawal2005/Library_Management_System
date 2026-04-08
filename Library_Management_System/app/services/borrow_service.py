@@ -12,7 +12,8 @@ from app.repositories.borrow_repo import (
     get_borrow_by_id,
     get_borrow_records,
     get_overdue_books,
-    return_borrow,mark_books_overdue
+    return_borrow,
+    mark_books_overdue,
 )
 from app.schemas.borrow_record import BorrowRecordCreate
 from app.utils.logger import log_action
@@ -26,17 +27,23 @@ def list_borrow_records_service(
     try:
         return get_borrow_records(db, skip, limit)
     except Exception:
-        raise AppException("Something went wrong while fetching borrow records", 500)
+        raise AppException(
+            "Something went wrong while fetching borrow records", 500
+        )
 
 
-async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> BorrowRecord:
+async def borrow_book_service(
+    db: Session, borrow: BorrowRecordCreate
+) -> BorrowRecord:
     try:
         book = get_book_for_update(db, borrow.book_id)
         if not book:
             raise AppException("Book not found", status_code=404)
 
         if book.copies_available <= 0:
-            raise AppException("No copies available for this book", status_code=400)
+            raise AppException(
+                "No copies available for this book", status_code=400
+            )
 
         member = get_active_member(db, borrow.member_id)
         if not member:
@@ -52,7 +59,6 @@ async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> Borrow
             details={"borrow_id": new_borrow.id},
         )
 
-        
         await create_notification(
             member_id=member.id,
             notification_type="BORROW",
@@ -60,7 +66,6 @@ async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> Borrow
             message=f"You borrowed '{book.title}'",
             metadata={"book_id": book.id},
         )
-        
 
         return new_borrow
 
@@ -93,7 +98,6 @@ async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
             details={"borrow_id": borrow_record.id},
         )
 
-        
         await create_notification(
             member_id=borrow_record.member_id,
             notification_type="RETURN",
@@ -101,7 +105,6 @@ async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
             message=f"You returned '{book.title}'",
             metadata={"book_id": book.id},
         )
-        
 
         return updated_borrow
 
@@ -114,8 +117,10 @@ async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
 def get_overdue_books_service(db: Session) -> List[BorrowRecord]:
     try:
         now = datetime.now(timezone.utc)
-        over_due_books=get_overdue_books(db, now)
+        over_due_books = get_overdue_books(db, now)
         mark_books_overdue(over_due_books)
         return over_due_books
     except Exception:
-        raise AppException("Something went wrong while fetching overdue books", 500)
+        raise AppException(
+            "Something went wrong while fetching overdue books", 500
+        )

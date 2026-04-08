@@ -6,7 +6,7 @@ from app.models.category import Category
 
 
 def get_category_by_name(db: Session, name: str) -> Optional[Category]:
-        return db.query(Category).filter(Category.name == name).first()
+    return db.query(Category).filter(Category.name == name).first()
 
 
 def create_category(db: Session, data: dict) -> Category:

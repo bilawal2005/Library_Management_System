@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Dict, Optional
 
 from beanie import PydanticObjectId
-from pydantic import BaseModel, ConfigDict,Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ActivityLogResponse(BaseModel):

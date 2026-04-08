@@ -1,6 +1,6 @@
-from typing import List, Optional
+from typing import Optional
 
-from fastapi import  Depends, Query
+from fastapi import Depends, Query
 from sqlalchemy.orm import Session
 
 from app.constant import DEFAULT_LIMIT, DEFAULT_SKIP, MAX_LIMIT
@@ -26,6 +26,7 @@ def search_books(
 ):
     return search_books_service(db, skip, limit, title, author, isbn)
 
+
 def list_books(
     author_id: Optional[int] = None,
     category_id: Optional[int] = None,
@@ -35,14 +36,20 @@ def list_books(
 ):
     return list_books_service(skip, limit, db, author_id, category_id)
 
+
 def get_book(book_id: int, db: Session = Depends(get_db)):
-    return get_book_service(db, id)
+    return get_book_service(db, book_id)
+
 
 async def create_book(book: BookCreate, db: Session = Depends(get_db)):
     return await create_book_service(db, book)
 
-async def update_book(id: int, book: BookUpdate, db: Session = Depends(get_db)):
-    return await update_book_service(db, id, book)
 
-async def delete_book(id: int, db: Session = Depends(get_db)):
-    return await delete_book_service(db, id)
+async def update_book(
+    book_id: int, book: BookUpdate, db: Session = Depends(get_db)
+):
+    return await update_book_service(db, book_id, book)
+
+
+async def delete_book(book_id: int, db: Session = Depends(get_db)):
+    return await delete_book_service(db, book_id)

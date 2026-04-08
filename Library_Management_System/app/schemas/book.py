@@ -9,7 +9,7 @@ ISBN_TYPE = Annotated[
         ...,
         pattern=r"^\d{13}$",
         description="Standard ISBN-13 format: 13 digits without dashes",
-    )
+    ),
 ]
 
 
@@ -24,7 +24,7 @@ class BookCreate(BaseModel):
 
 class BookUpdate(BaseModel):
     title: Optional[str] = None
-    isbn: Optional[ISBN_TYPE]=None
+    isbn: Optional[ISBN_TYPE] = None
     author_id: Optional[int] = None
     category_id: Optional[int] = None
     published_year: Optional[int] = None

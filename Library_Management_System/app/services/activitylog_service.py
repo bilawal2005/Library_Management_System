@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from app.documents.activity_log import ActivityLog
-from app.exception import AppException, handle_exceptions
+from app.exception import handle_exceptions
 
 
 @handle_exceptions("fetching activity logs")
@@ -32,7 +32,9 @@ async def get_activity_logs_service(
     if end_date:
         conditions.append(ActivityLog.timestamp <= end_date)
 
-    logs = await ActivityLog.find(*conditions).skip(skip).limit(limit).to_list()
+    logs = (
+        await ActivityLog.find(*conditions).skip(skip).limit(limit).to_list()
+    )
     return logs
 
 

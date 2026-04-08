@@ -35,7 +35,9 @@ async def mark_notification_as_read_helper(
 
 
 @handle_exceptions("marking all notifications as read")
-async def mark_all_notifications_as_read_helper(member_id: int) -> List[Notification]:
+async def mark_all_notifications_as_read_helper(
+    member_id: int,
+) -> List[Notification]:
     return await mark_all_notifications_as_read_db(member_id)
 
 

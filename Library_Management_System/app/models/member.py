@@ -11,6 +11,8 @@ class Member(Base):
     name = Column(String(100), nullable=False)
     email = Column(String(100), nullable=False, unique=True)
     phone = Column(String(15))
-    membership_date = Column(DateTime, server_default=func.now(), nullable=False)
+    membership_date = Column(
+        DateTime, server_default=func.now(), nullable=False
+    )
     is_active = Column(Boolean, server_default=text("true"), nullable=False)
-    borrow_history=relationship("BorrowRecord",back_populates="member")
+    borrow_history = relationship("BorrowRecord", back_populates="member")

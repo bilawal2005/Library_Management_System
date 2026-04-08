@@ -9,6 +9,7 @@ from app.models.book import Book
 def get_book_by_id(db: Session, book_id: int) -> Optional[Book]:
     return db.query(Book).filter(Book.id == book_id).first()
 
+
 def count_books_by_author(db: Session, author_id: int) -> int:
     return db.query(Book).filter(Book.author_id == author_id).count()
 
@@ -66,9 +67,9 @@ def search_books(
     query = db.query(Book)
 
     if title:
-        query = query.filter(Book.title == title)
+        query = query.filter(Book.title.ilike(f"%{title}%"))
     if author:
-        query = query.join(Author).filter(Author.name == author)
+        query = query.join(Author).filter(Author.name.ilike(f"%{author}%"))
     if isbn:
         query = query.filter(Book.isbn == isbn)
 
