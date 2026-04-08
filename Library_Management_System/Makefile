@@ -10,10 +10,10 @@ restart:
 	docker-compose up --build
 
 migrate:
-	alembic upgrade head
+	docker-compose exec app alembic upgrade head
 
 migration:
-	alembic revision --autogenerate -m "new migration"
+	docker-compose exec app alembic revision --autogenerate -m "$(m)"
 
 env-init:
 	cp .env.example .env
@@ -25,7 +25,7 @@ install:
 	pip install --upgrade pip
 	pip install -e .[dev]
 	
-format:
+format:	
 	black .
 	isort .
 
