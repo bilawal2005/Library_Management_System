@@ -21,5 +21,6 @@ class Author(Base):
     )
 
     books = relationship(
-        "Book", back_populates="author", cascade="all, delete-orphan"
+        "Book", back_populates="author",
+        cascade="all, delete-orphan"
     )

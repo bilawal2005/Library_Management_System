@@ -13,7 +13,6 @@ from app.repositories.author_repo import (
     update_author,
 )
 from app.repositories.book_repo import count_books_by_author
-
 from app.schemas.author import AuthorCreate, AuthorUpdate
 from app.utils.logger import log_action
 
@@ -94,7 +93,7 @@ async def delete_author_helper(db: Session, author_id: int) -> dict:
         book_count = count_books_by_author(db, author_id)
         if book_count > 0:
             raise AppException(
-                f"Author cannot be deleted: {book_count} book(s)"
+                f"Author cannot be deleted: {book_count} book(s) "
                 "reference this author.",
                 status_code=409,
             )

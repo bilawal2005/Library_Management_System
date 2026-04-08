@@ -6,14 +6,9 @@ from beanie import PydanticObjectId
 from app.documents.review import Review
 
 
-async def get_reviews_by_book(
-    book_id: int, skip: int, limit: int
-) -> List[Review]:
+async def get_reviews_by_book(book_id: int, skip: int, limit: int) -> List[Review]:
     return (
-        await Review.find(Review.book_id == book_id)
-        .skip(skip)
-        .limit(limit)
-        .to_list()
+        await Review.find(Review.book_id == book_id).skip(skip).limit(limit).to_list()
     )
 
 
@@ -25,11 +20,7 @@ async def create_review_in_db(data: dict, book_id: int) -> Review:
     now = datetime.now(timezone.utc)
 
     review = Review(
-        **data,
-        book_id=book_id,
-        created_at=now,
-        updated_at=now,
-        helpful_votes=0
+        **data, book_id=book_id, created_at=now, updated_at=now, helpful_votes=0
     )
 
     await review.insert()

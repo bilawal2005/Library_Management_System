@@ -12,7 +12,7 @@ from app.services.notification_service import (
 
 async def get_member_notifications(
     member_id: int,
-    skip: int = Query(DEFAULT_SKIP, ge=1, le=MAX_LIMIT),
+    skip: int = Query(DEFAULT_SKIP, ge=0, le=MAX_LIMIT),
     limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
 ):
     return await get_member_notifications_helper(member_id, skip, limit)

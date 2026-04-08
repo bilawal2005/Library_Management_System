@@ -1,5 +1,5 @@
-from functools import wraps
 import logging
+from functools import wraps
 
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
@@ -22,7 +22,7 @@ async def app_exception_handler(request: Request, exc: AppException):
 
 
 async def generic_exception_handler(request: Request, exc: Exception):
-    logger.exception("Unhandled error occured")
+    logger.exception("Unhandled error occurred")
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"error": "Internal server error"},

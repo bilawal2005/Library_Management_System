@@ -32,9 +32,7 @@ async def get_activity_logs_service(
     if end_date:
         conditions.append(ActivityLog.timestamp <= end_date)
 
-    logs = (
-        await ActivityLog.find(*conditions).skip(skip).limit(limit).to_list()
-    )
+    logs = await ActivityLog.find(*conditions).skip(skip).limit(limit).to_list()
     return logs
 
 

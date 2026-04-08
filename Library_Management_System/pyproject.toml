@@ -15,8 +15,6 @@ dependencies = [
     "pydantic[email]",
     "python-multipart",
     "psycopg2-binary",
-    "beanie",
-    "motor",
     "beanie==1.26.0",
     "motor==3.6.0",
     "pymongo==4.9.2"

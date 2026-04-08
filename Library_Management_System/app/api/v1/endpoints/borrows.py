@@ -14,15 +14,13 @@ from app.services.borrow_service import (
 
 def list_borrow_records(
     db: Session = Depends(get_db),
-    skip: int = Query(DEFAULT_SKIP, ge=1, le=MAX_LIMIT),
+    skip: int = Query(DEFAULT_SKIP, ge=0, le=MAX_LIMIT),
     limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
 ):
     return list_borrow_records_service(db, skip, limit)
 
 
-async def borrow_book(
-    borrow: BorrowRecordCreate, db: Session = Depends(get_db)
-):
+async def borrow_book(borrow: BorrowRecordCreate, db: Session = Depends(get_db)):
     return await borrow_book_service(db, borrow)
 
 

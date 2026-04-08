@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Optional
-from .borrow_record import BorrowRecordResponse
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+from .borrow_record import BorrowRecordResponse
 
 
 class MemberCreate(BaseModel):
@@ -24,8 +26,9 @@ class MemberResponse(BaseModel):
     phone: Optional[str] = None
     membership_date: datetime
     is_active: bool
-    borrow_history: Optional[list[BorrowRecordResponse]] = Field(
-        default_factory=list
-    )
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class MemberDetailResponse(MemberResponse):
+    borrow_history: list[BorrowRecordResponse] = Field(default_factory=list)

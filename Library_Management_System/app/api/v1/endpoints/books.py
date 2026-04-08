@@ -20,7 +20,7 @@ def search_books(
     title: Optional[str] = None,
     author: Optional[str] = None,
     isbn: Optional[str] = None,
-    skip: int = Query(DEFAULT_SKIP, ge=0),
+    skip: int = Query(DEFAULT_SKIP, ge=0, le=MAX_LIMIT),
     limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
     db: Session = Depends(get_db),
 ):
@@ -45,9 +45,7 @@ async def create_book(book: BookCreate, db: Session = Depends(get_db)):
     return await create_book_service(db, book)
 
 
-async def update_book(
-    book_id: int, book: BookUpdate, db: Session = Depends(get_db)
-):
+async def update_book(book_id: int, book: BookUpdate, db: Session = Depends(get_db)):
     return await update_book_service(db, book_id, book)
 
 

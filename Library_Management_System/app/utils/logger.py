@@ -1,9 +1,7 @@
+import logging
 from typing import Dict, Optional
 
 from app.documents.activity_log import ActivityLog
-
-
-import logging
 
 logger = logging.getLogger(__name__)
 

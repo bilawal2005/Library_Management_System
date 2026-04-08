@@ -73,9 +73,7 @@ async def create_book_service(db: Session, book: BookCreate) -> Book:
         raise AppException("Something went wrong while creating book", 500)
 
 
-async def update_book_service(
-    db: Session, book_id: int, book_data: BookUpdate
-) -> Book:
+async def update_book_service(db: Session, book_id: int, book_data: BookUpdate) -> Book:
     try:
         db_book = get_book_by_id(db, book_id)
         if not db_book:
@@ -89,9 +87,7 @@ async def update_book_service(
             entity_id=db_book.id,
             member_id=db_book.author_id,
             details={
-                "updated_fields": list(
-                    book_data.model_dump(exclude_unset=True).keys()
-                )
+                "updated_fields": list(book_data.model_dump(exclude_unset=True).keys())
             },
         )
         return updated_book

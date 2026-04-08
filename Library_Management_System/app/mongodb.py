@@ -1,6 +1,6 @@
 from beanie import init_beanie
-from motor.motor_asyncio import AsyncIOMotorClient
 from fastapi import FastAPI
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from app.config import settings
 from app.documents.activity_log import ActivityLog

@@ -1,6 +1,7 @@
 from fastapi import Depends, Query
 from sqlalchemy.orm import Session
 
+from app.constant import DEFAULT_LIMIT, DEFAULT_SKIP, MAX_LIMIT
 from app.dependencies.database import get_db
 from app.schemas.category import CategoryCreate
 from app.services.category_service import (
@@ -8,7 +9,6 @@ from app.services.category_service import (
     delete_category_service,
     get_categories_service,
 )
-from app.constant import DEFAULT_LIMIT, DEFAULT_SKIP, MAX_LIMIT
 
 
 def create_category(category: CategoryCreate, db: Session = Depends(get_db)):
@@ -17,7 +17,7 @@ def create_category(category: CategoryCreate, db: Session = Depends(get_db)):
 
 def list_categories(
     db: Session = Depends(get_db),
-    skip: int = Query(DEFAULT_SKIP, ge=1, le=MAX_LIMIT),
+    skip: int = Query(DEFAULT_SKIP, ge=0, le=MAX_LIMIT),
     limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
 ):
     return get_categories_service(db, skip, limit)

@@ -19,7 +19,7 @@ async def create_author(author: AuthorCreate, db: Session = Depends(get_db)):
 
 def get_authors(
     db: Session = Depends(get_db),
-    skip: int = Query(DEFAULT_SKIP, ge=1, le=MAX_LIMIT),
+    skip: int = Query(DEFAULT_SKIP, ge=0, le=MAX_LIMIT),
     limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
 ):
     return get_authors_helper(db, skip, limit)

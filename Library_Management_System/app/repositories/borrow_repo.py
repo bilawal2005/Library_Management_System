@@ -58,8 +58,6 @@ def return_borrow(
     book.copies_available += 1
 
     db.flush()
-    db.refresh(borrow)
-    db.refresh(book)
 
     return borrow
 

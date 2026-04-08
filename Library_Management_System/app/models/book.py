@@ -12,10 +12,14 @@ class Book(Base):
     title = Column(String(200), nullable=False)
     isbn = Column(String(13), nullable=False, unique=True)
     author_id = Column(Integer, ForeignKey("authors.id"), nullable=False)
-    category_id = Column(Integer, ForeignKey("categories.id"), nullable=False)
+    category_id = Column(
+        Integer, ForeignKey("categories.id"), 
+        nullable=False
+    )
     published_year = Column(Integer)
     copies_available = Column(
-        Integer, nullable=False, server_default=text("1")
+        Integer, nullable=False, 
+        server_default=text("1")
     )
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     updated_at = Column(

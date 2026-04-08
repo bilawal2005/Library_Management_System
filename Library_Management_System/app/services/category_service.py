@@ -28,15 +28,11 @@ def create_category_service(db: Session, category: CategoryCreate) -> Category:
         raise AppException("Something went wrong while creating category", 500)
 
 
-def get_categories_service(
-    db: Session, skip: int, limit: int
-) -> List[Category]:
+def get_categories_service(db: Session, skip: int, limit: int) -> List[Category]:
     try:
         return get_all_categories(db, skip, limit)
     except Exception:
-        raise AppException(
-            "Something went wrong while fetching categories", 500
-        )
+        raise AppException("Something went wrong while fetching categories", 500)
 
 
 def delete_category_service(db: Session, category_id: int) -> dict:

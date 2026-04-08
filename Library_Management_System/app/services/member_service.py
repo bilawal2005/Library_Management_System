@@ -7,9 +7,9 @@ from app.models.member import Member
 from app.repositories.member_repo import (
     create_member,
     deactivate_member,
-    get_member_with_borrow_history,
     get_member_by_email,
     get_member_by_id,
+    get_member_with_borrow_history,
     get_members,
     update_member,
 )
@@ -18,9 +18,7 @@ from app.services.notification_service import create_notification
 from app.utils.logger import log_action
 
 
-def list_members_service(
-    db: Session, skip: int = 0, limit: int = 10
-) -> List[Member]:
+def list_members_service(db: Session, skip: int = 0, limit: int = 10) -> List[Member]:
     try:
         return get_members(db, skip, limit)
     except Exception:
@@ -62,9 +60,7 @@ async def register_member_service(db: Session, member: MemberCreate) -> Member:
     except AppException:
         raise
     except Exception:
-        raise AppException(
-            "Something went wrong while registering member", 500
-        )
+        raise AppException("Something went wrong while registering member", 500)
 
 
 async def update_member_service(
@@ -83,10 +79,7 @@ async def update_member_service(
             member_id=db_member.id,
             notification_type="UPDATE",
             title="Profile Updated",
-            message=(
-                f"{updated_member.name} "
-                "profile has been updated successfully"
-            )
+            message=(f"{updated_member.name} " "profile has been updated successfully"),
         )
 
         return updated_member
@@ -117,6 +110,4 @@ async def deactivate_member_service(db: Session, member_id: int) -> dict:
     except AppException:
         raise
     except Exception:
-        raise AppException(
-            "Something went wrong while deactivating member", 500
-        )
+        raise AppException("Something went wrong while deactivating member", 500)

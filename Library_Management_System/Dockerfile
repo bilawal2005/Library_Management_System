@@ -5,11 +5,9 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y build-essential
 
-COPY pyproject.toml .
+COPY . .
 
 RUN pip install --no-cache-dir .
-
-COPY . .
 
 EXPOSE 8000
 
