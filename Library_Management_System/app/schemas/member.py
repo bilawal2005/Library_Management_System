@@ -1,9 +1,10 @@
 from datetime import datetime
 from typing import Optional
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from .borrow_record import BorrowRecordResponse
+from app.schemas.borrow_record import BorrowRecordResponse
 
 
 class MemberCreate(BaseModel):
@@ -20,7 +21,7 @@ class MemberUpdate(BaseModel):
 
 
 class MemberResponse(BaseModel):
-    id: int
+    id: UUID
     name: str
     email: EmailStr
     phone: Optional[str] = None

@@ -1,8 +1,7 @@
-from fastapi import Depends, Query
-from sqlalchemy.orm import Session
+from fastapi import Depends
+from uuid import UUID
 
-from app.constant import DEFAULT_LIMIT, DEFAULT_SKIP, MAX_LIMIT
-from app.dependencies.database import get_db
+from app.constant import PaginationConfig
 from app.schemas.borrow_record import BorrowRecordCreate
 from app.services.borrow_service import (
     borrow_book_service,
@@ -13,20 +12,18 @@ from app.services.borrow_service import (
 
 
 def list_borrow_records(
-    db: Session = Depends(get_db),
-    skip: int = Query(DEFAULT_SKIP, ge=0, le=MAX_LIMIT),
-    limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
+    pagination: PaginationConfig = Depends()
 ):
-    return list_borrow_records_service(db, skip, limit)
+    return list_borrow_records_service(pagination)
 
 
-async def borrow_book(borrow: BorrowRecordCreate, db: Session = Depends(get_db)):
-    return await borrow_book_service(db, borrow)
+async def borrow_book(borrow: BorrowRecordCreate):
+    return await borrow_book_service(borrow)
 
 
-async def return_book(borrow_id: int, db: Session = Depends(get_db)):
-    return await return_book_service(db, borrow_id)
+async def return_book(borrow_id: UUID):
+    return await return_book_service(borrow_id)
 
 
-def get_overdue_books(db: Session = Depends(get_db)):
-    return get_overdue_books_service(db)
+def get_overdue_books():
+    return get_overdue_books_service()

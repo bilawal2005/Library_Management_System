@@ -1,76 +1,79 @@
 from typing import List, Optional
-
 from sqlalchemy.orm import Session
+from uuid import UUID
 
+from app.dependencies.database import get_db
 from app.models.author import Author
 from app.models.book import Book
 
+class BookRepository:
+    def __init__(self):
+        self._gen = get_db()
+        self.db: Session = next(self._gen)
 
-def get_book_by_id(db: Session, book_id: int) -> Optional[Book]:
-    return db.query(Book).filter(Book.id == book_id).first()
+    def __enter__(self):
+        return self
 
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type:
+            self.db.rollback()
+        try:
+            next(self._gen)
+        except StopIteration:
+            pass
 
-def count_books_by_author(db: Session, author_id: int) -> int:
-    return db.query(Book).filter(Book.author_id == author_id).count()
+    def get_by_id(self, book_id: UUID) -> Optional[Book]:
+        return self.db.query(Book).filter(Book.id == book_id).first()
 
+    def get_by_isbn(self, isbn: str) -> Optional[Book]:
+        return self.db.query(Book).filter(Book.isbn == isbn).first()
 
-def get_book_by_isbn(db: Session, isbn: str) -> Optional[Book]:
-    return db.query(Book).filter(Book.isbn == isbn).first()
+    def get_all(
+        self,
+        skip: int = 0,
+        limit: int = 10,
+        author_id: Optional[UUID] = None,
+        category_id: Optional[UUID] = None,
+    ) -> List[Book]:
+        query = self.db.query(Book)
+        if author_id:
+            query = query.filter(Book.author_id == author_id)
+        if category_id:
+            query = query.filter(Book.category_id == category_id)
+        return query.offset(skip).limit(limit).all()
 
+    def create(self, data: dict) -> Book:
+        book = Book(**data)
+        self.db.add(book)
+        self.db.flush()
+        return book
 
-def get_books(
-    skip: int,
-    limit: int,
-    db: Session,
-    author_id: Optional[int],
-    category_id: Optional[int],
-) -> List[Book]:
-    query = db.query(Book)
+    def update(self, book: Book, data: dict) -> Book:
+        for key, value in data.items():
+            setattr(book, key, value)
+        self.db.flush()
+        return book
 
-    if author_id is not None:
-        query = query.filter(Book.author_id == author_id)
+    def delete(self, book: Book):
+        self.db.delete(book)
+        self.db.flush()
 
-    if category_id is not None:
-        query = query.filter(Book.category_id == category_id)
+    def count_by_author(self, author_id: UUID) -> int:
+        return self.db.query(Book).filter(Book.author_id == author_id).count()
 
-    return query.offset(skip).limit(limit).all()
-
-
-def create_book(db: Session, data: dict) -> Book:
-    book = Book(**data)
-    db.add(book)
-    db.flush()
-    return book
-
-
-def update_book(db: Session, book: Book, data: dict) -> Book:
-    for key, value in data.items():
-        setattr(book, key, value)
-    db.flush()
-    return book
-
-
-def delete_book(db: Session, book: Book):
-    db.delete(book)
-    db.flush()
-
-
-def search_books(
-    db: Session,
-    skip: int,
-    limit: int,
-    title: Optional[str],
-    author: Optional[str],
-    isbn: Optional[str],
-) -> List[Book]:
-
-    query = db.query(Book)
-
-    if title:
-        query = query.filter(Book.title.ilike(f"%{title}%"))
-    if author:
-        query = query.join(Author).filter(Author.name.ilike(f"%{author}%"))
-    if isbn:
-        query = query.filter(Book.isbn == isbn)
-
-    return query.offset(skip).limit(limit).all()
+    def search(
+        self,
+        skip: int = 0,
+        limit: int = 10,
+        title: Optional[str] = None,
+        author: Optional[str] = None,
+        isbn: Optional[str] = None,
+    ) -> List[Book]:
+        query = self.db.query(Book)
+        if title:
+            query = query.filter(Book.title.ilike(f"%{title}%"))
+        if author:
+            query = query.join(Author).filter(Author.name.ilike(f"%{author}%"))
+        if isbn:
+            query = query.filter(Book.isbn == isbn)
+        return query.offset(skip).limit(limit).all()

@@ -1,6 +1,6 @@
 import logging
 from typing import Dict, Optional
-
+from uuid import UUID
 from app.documents.activity_log import ActivityLog
 
 logger = logging.getLogger(__name__)
@@ -9,8 +9,8 @@ logger = logging.getLogger(__name__)
 async def log_action(
     action: str,
     entity_type: str,
-    entity_id: int,
-    member_id: Optional[int] = None,
+    entity_id: UUID,
+    member_id: Optional[UUID] = None,
     details: Optional[Dict] = None,
 ):
     try:

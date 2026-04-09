@@ -1,4 +1,6 @@
 from datetime import datetime, timezone
+from uuid import UUID
+
 from typing import List, Optional
 
 from beanie import PydanticObjectId
@@ -6,7 +8,7 @@ from beanie import PydanticObjectId
 from app.documents.review import Review
 
 
-async def get_reviews_by_book(book_id: int, skip: int, limit: int) -> List[Review]:
+async def get_reviews_by_book(book_id: UUID, skip: int, limit: int) -> List[Review]:
     return (
         await Review.find(Review.book_id == book_id).skip(skip).limit(limit).to_list()
     )
@@ -16,7 +18,7 @@ async def get_review_by_id(review_id: PydanticObjectId) -> Optional[Review]:
     return await Review.get(review_id)
 
 
-async def create_review_in_db(data: dict, book_id: int) -> Review:
+async def create_review_in_db(data: dict, book_id: UUID) -> Review:
     now = datetime.now(timezone.utc)
 
     review = Review(
@@ -41,5 +43,5 @@ async def delete_review_in_db(review: Review) -> None:
     await review.delete()
 
 
-async def get_all_reviews_by_book(book_id: int) -> List[Review]:
+async def get_all_reviews_by_book(book_id: UUID) -> List[Review]:
     return await Review.find(Review.book_id == book_id).to_list()

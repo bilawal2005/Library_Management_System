@@ -1,4 +1,5 @@
 from typing import List, Optional
+from uuid import UUID
 
 from beanie import PydanticObjectId
 
@@ -6,7 +7,7 @@ from app.documents.notification import Notification
 
 
 async def get_notifications_by_member(
-    member_id: int, skip: int, limit: int
+    member_id: UUID, skip: int, limit: int
 ) -> List[Notification]:
     return (
         await Notification.find(Notification.member_id == member_id)
@@ -37,7 +38,7 @@ async def mark_notification_as_read_db(
 
 
 async def mark_all_notifications_as_read_db(
-    member_id: int,
+    member_id: UUID,
 ) -> List[Notification]:
 
     await Notification.find({"member_id": member_id, "is_read": False}).update(

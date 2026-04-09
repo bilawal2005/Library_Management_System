@@ -1,4 +1,8 @@
-from sqlalchemy import Column, DateTime, Integer, String, Text
+
+import uuid
+
+from sqlalchemy import Column, DateTime,String, Text
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -8,7 +12,7 @@ from app.database import Base
 class Author(Base):
     __tablename__ = "authors"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
     name = Column(String(100), nullable=False)
     email = Column(String(100), nullable=False, unique=True)
     bio = Column(Text)

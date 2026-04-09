@@ -1,8 +1,7 @@
-from fastapi import Depends, Query
-from sqlalchemy.orm import Session
+from fastapi import Depends
+from uuid import UUID
 
-from app.constant import DEFAULT_LIMIT, DEFAULT_SKIP, MAX_LIMIT
-from app.dependencies.database import get_db
+from app.constant import PaginationConfig
 from app.schemas.member import MemberCreate, MemberUpdate
 from app.services.member_service import (
     deactivate_member_service,
@@ -14,27 +13,24 @@ from app.services.member_service import (
 
 
 def list_members(
-    skip: int = Query(DEFAULT_SKIP, ge=0, le=MAX_LIMIT),
-    limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
-    db: Session = Depends(get_db),
+    pagination: PaginationConfig = Depends(),
 ):
-
-    return list_members_service(db, skip, limit)
-
-
-def get_member(member_id: int, db: Session = Depends(get_db)):
-    return get_member_service(db, member_id)
+    return list_members_service(pagination)
 
 
-async def register_member(member: MemberCreate, db: Session = Depends(get_db)):
-    return await register_member_service(db, member)
+def get_member(member_id: UUID):
+    return get_member_service(member_id)
+
+
+async def register_member(member: MemberCreate):
+    return await register_member_service(member)
 
 
 async def update_member(
-    member_id: int, member: MemberUpdate, db: Session = Depends(get_db)
+    member_id: UUID, member: MemberUpdate
 ):
-    return await update_member_service(db, member_id, member)
+    return await update_member_service(member_id, member)
 
 
-async def deactivate_member(member_id: int, db: Session = Depends(get_db)):
-    return await deactivate_member_service(db, member_id)
+async def deactivate_member(member_id: UUID):
+    return await deactivate_member_service(member_id)

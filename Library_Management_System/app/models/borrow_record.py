@@ -1,4 +1,6 @@
-from sqlalchemy import Column, DateTime, Enum, ForeignKey, Integer
+import uuid
+from sqlalchemy import Column, DateTime, Enum, ForeignKey
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
 from app.database import Base
@@ -7,9 +9,9 @@ from app.database import Base
 class BorrowRecord(Base):
     __tablename__ = "borrow_records"
 
-    id = Column(Integer, primary_key=True, index=True)
-    book_id = Column(Integer, ForeignKey("books.id"), nullable=False)
-    member_id = Column(Integer, ForeignKey("members.id"), nullable=False)
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
+    book_id = Column(UUID(as_uuid=True), ForeignKey("books.id"), nullable=False)
+    member_id = Column(UUID(as_uuid=True), ForeignKey("members.id"), nullable=False)
     borrow_date = Column(DateTime, nullable=False)
     due_date = Column(DateTime, nullable=False)
     return_date = Column(DateTime)

@@ -1,39 +1,34 @@
-from fastapi import Depends, Query
-from sqlalchemy.orm import Session
+from fastapi import Depends
+from uuid import UUID
 
-from app.constant import DEFAULT_LIMIT, DEFAULT_SKIP, MAX_LIMIT
-from app.dependencies.database import get_db
 from app.schemas.author import AuthorCreate, AuthorUpdate
+from app.constant import PaginationConfig
 from app.services.author_service import (
-    create_author_helper,
-    delete_author_helper,
-    get_author_helper,
-    get_authors_helper,
-    update_author_helper,
+    create_author_service,
+    delete_author_service,
+    get_author_service,
+    list_authors_service,
+    update_author_service,
 )
 
 
-async def create_author(author: AuthorCreate, db: Session = Depends(get_db)):
-    return await create_author_helper(db, author)
-
-
-def get_authors(
-    db: Session = Depends(get_db),
-    skip: int = Query(DEFAULT_SKIP, ge=0, le=MAX_LIMIT),
-    limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
+def list_authors(
+    pagination: PaginationConfig = Depends()
 ):
-    return get_authors_helper(db, skip, limit)
+    return list_authors_service(pagination)
 
 
-def get_author(author_id: int, db: Session = Depends(get_db)):
-    return get_author_helper(db, author_id)
+def get_author(author_id: UUID):
+    return get_author_service(author_id)
 
 
-async def update_author(
-    author_id: int, data: AuthorUpdate, db: Session = Depends(get_db)
-):
-    return await update_author_helper(db, author_id, data)
+async def create_author(author: AuthorCreate):
+    return await create_author_service(author)
 
 
-async def delete_author(author_id: int, db: Session = Depends(get_db)):
-    return await delete_author_helper(db, author_id)
+async def update_author(author_id: UUID, author: AuthorUpdate):
+    return await update_author_service(author_id, author)
+
+
+async def delete_author(author_id: UUID):
+    return await delete_author_service(author_id)

@@ -7,14 +7,14 @@ authors = [
 ]
 
 dependencies = [
-    "fastapi",
-    "uvicorn[standard]",
-    "sqlalchemy",
-    "alembic",
-    "pydantic-settings",
-    "pydantic[email]",
-    "python-multipart",
-    "psycopg2-binary",
+    "fastapi==0.135.2",
+    "uvicorn[standard]==0.44.0",
+    "sqlalchemy==2.0.48",
+    "alembic==1.18.4",
+    "pydantic-settings==2.13.1",
+    "pydantic[email]==2.9.0",
+    "python-multipart==0.0.24",
+    "psycopg2-binary==2.9.11",
     "beanie==1.26.0",
     "motor==3.6.0",
     "pymongo==4.9.2"
@@ -22,10 +22,13 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "black",
-    "isort",
-    "flake8",
+    "black==26.3.1",
+    "isort==8.0.1",
+    "flake8==7.3.0",
 ]
+
+[tool.setuptools.packages.find]
+include = ["app", "app.*"]
 
 [build-system]
 requires = ["setuptools", "wheel"]

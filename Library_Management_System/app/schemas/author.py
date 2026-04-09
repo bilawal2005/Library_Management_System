@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional
-
+from uuid import UUID
 from pydantic import BaseModel, ConfigDict, EmailStr
 
 
@@ -17,7 +17,7 @@ class AuthorUpdate(BaseModel):
 
 
 class AuthorResponse(BaseModel):
-    id: int
+    id: UUID
     name: str
     email: EmailStr
     bio: Optional[str] = None

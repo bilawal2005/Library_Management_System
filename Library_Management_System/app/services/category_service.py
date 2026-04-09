@@ -1,50 +1,86 @@
 from typing import List
-
-from sqlalchemy.orm import Session
+from uuid import UUID
 
 from app.exception import AppException
-from app.models.category import Category
-from app.repositories.category_repo import (
-    create_category,
-    delete_category,
-    get_all_categories,
-    get_category_by_id,
-    get_category_by_name,
-)
+from app.repositories.category_repo import CategoryRepository
 from app.schemas.category import CategoryCreate
+from app.utils.logger import log_action
 
 
-def create_category_service(db: Session, category: CategoryCreate) -> Category:
+def list_categories_service(pagination) -> List:
+    """List categories with pagination."""
     try:
-        existing = get_category_by_name(db, category.name)
-        if existing:
-            raise AppException("Category already exists", status_code=400)
+        with CategoryRepository() as repo:
+            return repo.get_all_categories(
+                skip=pagination.skip,
+                limit=pagination.limit
+            )
+    except Exception:
+        raise AppException(
+            "Something went wrong while fetching categories",
+            status_code=500
+        )
 
-        return create_category(db, category.model_dump())
+
+async def create_category_service(category: CategoryCreate):
+    """Create a new category."""
+    try:
+        with CategoryRepository() as repo:
+            existing = repo.get_category_by_name(category.name)
+            if existing:
+                raise AppException(
+                    "Category already exists",
+                    status_code=409
+                )
+
+            new_category = repo.create_category(
+                category.model_dump()
+            )
+
+        await log_action(
+            action="CREATE",
+            entity_type="CATEGORY",
+            entity_id=new_category.id,
+            details={"name": new_category.name},
+        )
+
+        return new_category
 
     except AppException:
         raise
     except Exception:
-        raise AppException("Something went wrong while creating category", 500)
+        raise AppException(
+            "Something went wrong while creating category",
+            status_code=500
+        )
 
 
-def get_categories_service(db: Session, skip: int, limit: int) -> List[Category]:
+async def delete_category_service(category_id: UUID) -> dict:
+    """Delete category."""
     try:
-        return get_all_categories(db, skip, limit)
-    except Exception:
-        raise AppException("Something went wrong while fetching categories", 500)
+        with CategoryRepository() as repo:
+            category = repo.get_category_by_id(category_id)
+            if not category:
+                raise AppException(
+                    "Category not found",
+                    status_code=404
+                )
 
+            repo.delete_category(category)
 
-def delete_category_service(db: Session, category_id: int) -> dict:
-    try:
-        category = get_category_by_id(db, category_id)
-        if not category:
-            raise AppException("Category not found", status_code=404)
+        await log_action(
+            action="DELETE",
+            entity_type="CATEGORY",
+            entity_id=category_id,
+            details={"message": "Category deleted"},
+        )
 
-        delete_category(db, category)
-        return {"message": "Category deleted successfully"}
+        return {"detail": "Category deleted successfully"}
 
     except AppException:
         raise
     except Exception:
-        raise AppException("Something went wrong while deleting category", 500)
+        raise AppException(
+            "Something went wrong while deleting category",
+            status_code=500
+        )

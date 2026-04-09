@@ -1,3 +1,4 @@
+from uuid import UUID
 from datetime import datetime, timezone
 from typing import Dict, Optional
 
@@ -7,7 +8,7 @@ from pydantic import Field
 
 class Notification(Document):
 
-    member_id: int
+    member_id: UUID
     notification_type: str
     title: str
     message: str

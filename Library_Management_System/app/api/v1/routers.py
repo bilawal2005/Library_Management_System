@@ -10,16 +10,16 @@ from app.schemas.borrow_record import BorrowRecordResponse
 from app.schemas.category import CategoryResponse
 from app.schemas.member import MemberDetailResponse, MemberResponse
 from app.schemas.notification import NotificationResponse
-from app.schemas.review import ReviewResponse
+from app.schemas.review import ReviewResponse,ReviewStatsResponse
 
-from .endpoints.authors import (
+from app.api.v1.endpoints.authors import (
     create_author,
     delete_author,
     get_author,
-    get_authors,
+    list_authors,
     update_author,
 )
-from .endpoints.books import (
+from app.api.v1.endpoints.books import (
     create_book,
     delete_book,
     get_book,
@@ -27,36 +27,36 @@ from .endpoints.books import (
     search_books,
     update_book,
 )
-from .endpoints.borrows import (
+from app.api.v1.endpoints.borrows import (
     borrow_book,
     get_overdue_books,
     list_borrow_records,
     return_book,
 )
-from .endpoints.category import (
+from app.api.v1.endpoints.category import (
     create_category,
     delete_category,
     list_categories,
 )
-from .endpoints.logs import (
+from app.api.v1.endpoints.logs import (
     get_activity_logs,
     get_book_activity_logs,
     get_member_activity_logs,
 )
-from .endpoints.members import (
+from app.api.v1.endpoints.members import (
     deactivate_member,
     get_member,
     list_members,
     register_member,
     update_member,
 )
-from .endpoints.notifications import (
+from app.api.v1.endpoints.notifications import (
     delete_notification,
     get_member_notifications,
     mark_all_notifications_as_read,
     mark_notification_as_read,
 )
-from .endpoints.reviews import (
+from app.api.v1.endpoints.reviews import (
     add_review,
     delete_review,
     get_review_stats,
@@ -73,7 +73,7 @@ def get_main_router() -> APIRouter:
         create_author
     )
     router.get("/authors", tags=["Authors"], response_model=List[AuthorResponse])(
-        get_authors
+        list_authors
     )
     router.get("/authors/{author_id}", tags=["Authors"], response_model=AuthorResponse)(
         get_author
@@ -202,7 +202,7 @@ def get_main_router() -> APIRouter:
     router.delete("/reviews/{review_id}", tags=["Reviews"], response_model=dict)(
         delete_review
     )
-    router.get("/reviews/books/{book_id}/stats", tags=["Reviews"], response_model=dict)(
+    router.get("/reviews/books/{book_id}/stats", tags=["Reviews"], response_model=ReviewStatsResponse)(
         get_review_stats
     )
 

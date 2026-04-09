@@ -1,12 +1,12 @@
 from statistics import mean
 from typing import List
+from uuid import UUID
 
 from beanie import PydanticObjectId
-from sqlalchemy.orm import Session
 
 from app.documents.review import Review
 from app.exception import AppException, handle_exceptions
-from app.repositories.book_repo import get_book_by_id
+from app.repositories.book_repo import BookRepository
 from app.repositories.review_repo import (
     create_review_in_db,
     delete_review_in_db,
@@ -15,21 +15,23 @@ from app.repositories.review_repo import (
     get_reviews_by_book,
     update_review_in_db,
 )
-from app.schemas.review import ReviewCreate, ReviewUpdate
+from app.schemas.review import ReviewCreate, ReviewUpdate,ReviewStatsResponse
 
 
 @handle_exceptions("fetching reviews")
 async def get_reviews_for_book_service(
-    book_id: int, skip: int = 0, limit: int = 10
+    book_id: UUID, skip: int = 0, limit: int = 10
 ) -> List[Review]:
     return await get_reviews_by_book(book_id, skip, limit)
 
 
 @handle_exceptions("adding review")
 async def add_review_service(
-    db: Session, book_id: int, review: ReviewCreate
+    book_id: UUID, review: ReviewCreate
 ) -> Review:
-    book = get_book_by_id(db, book_id)
+    
+    with BookRepository() as repo:
+        book = repo.get_by_id(book_id)    
     if not book:
         raise AppException("Book not found", status_code=404)
 
@@ -62,7 +64,7 @@ async def delete_review_service(review_id: PydanticObjectId) -> dict:
 
 
 @handle_exceptions("fetching review stats")
-async def get_review_stats_service(book_id: int) -> dict:
+async def get_review_stats_service(book_id: UUID) -> dict:
     reviews = await get_all_reviews_by_book(book_id)
 
     if not reviews:
@@ -72,8 +74,8 @@ async def get_review_stats_service(book_id: int) -> dict:
     total_reviews = len(reviews)
     helpful_votes = sum([review.helpful_votes for review in reviews])
 
-    return {
-        "average_rating": average_rating,
-        "total_reviews": total_reviews,
-        "helpful_votes": helpful_votes,
-    }
+    return ReviewStatsResponse(
+        average_rating= average_rating,
+        total_reviews= total_reviews,
+        helpful_votes= helpful_votes,
+    )

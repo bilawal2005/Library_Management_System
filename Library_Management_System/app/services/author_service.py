@@ -1,28 +1,57 @@
 from typing import List
-
-from sqlalchemy.orm import Session
+from uuid import UUID
 
 from app.exception import AppException
-from app.models.author import Author
-from app.repositories.author_repo import (
-    create_author,
-    delete_author,
-    get_author_by_email,
-    get_author_by_id,
-    get_authors,
-    update_author,
-)
-from app.repositories.book_repo import count_books_by_author
+from app.repositories.author_repo import AuthorRepository
+from app.repositories.book_repo import BookRepository
 from app.schemas.author import AuthorCreate, AuthorUpdate
+from app.constant import PaginationConfig
 from app.utils.logger import log_action
 
 
-async def create_author_helper(db: Session, author: AuthorCreate) -> Author:
+def list_authors_service(pagination: PaginationConfig) -> List:
+    """List authors with pagination."""
     try:
-        existing = get_author_by_email(db, author.email)
-        if existing:
-            raise AppException("Email already exists", status_code=409)
-        new_author = create_author(db, author.model_dump())
+        with AuthorRepository() as repo:
+            return repo.get_authors(
+                skip=pagination.skip,
+                limit=pagination.limit
+            )
+    except AppException:
+        raise
+    except Exception:
+        raise AppException(
+            "Something went wrong while fetching authors",
+            status_code=500
+        )
+
+
+def get_author_service(author_id: UUID):
+    """Get author by ID."""
+    try:
+        with AuthorRepository() as repo:
+            author = repo.get_author_by_id(author_id)
+            if not author:
+                raise AppException("Author not found", status_code=404)
+            return author
+    except AppException:
+        raise
+    except Exception:
+        raise AppException(
+            "Something went wrong while fetching author",
+            status_code=500
+        )
+
+
+async def create_author_service(author: AuthorCreate):
+    """Create author."""
+    try:
+        with AuthorRepository() as repo:
+            existing = repo.get_author_by_email(author.email)
+            if existing:
+                raise AppException("Email already exists", status_code=409)
+
+            new_author = repo.create_author(author.model_dump())
 
         await log_action(
             action="CREATE",
@@ -32,41 +61,29 @@ async def create_author_helper(db: Session, author: AuthorCreate) -> Author:
         )
 
         return new_author
+
     except AppException:
         raise
     except Exception:
-        raise AppException("Something went wrong while creating author", 500)
-
-
-def get_authors_helper(db: Session, skip: int, limit: int) -> List:
-    try:
-        return get_authors(db, skip, limit)
-    except Exception:
-        raise AppException("Something went wrong while fetching author", 500)
-
-
-def get_author_helper(db: Session, author_id: int):
-    try:
-        author = get_author_by_id(db, author_id)
-        if not author:
-            raise AppException("Author not found", status_code=404)
-        return author
-    except AppException:
-        raise
-    except Exception:
-        raise AppException("Something went wrong while fetching author", 500)
-
-
-async def update_author_helper(
-    db: Session, author_id: int, data: AuthorUpdate
-) -> Author:
-    try:
-        author = get_author_by_id(db, author_id)
-        if not author:
-            raise AppException("Author not found", status_code=404)
-        updated_author = update_author(
-            db, author, data.model_dump(exclude_unset=True)
+        raise AppException(
+            "Something went wrong while creating author",
+            status_code=500
         )
+
+
+async def update_author_service(author_id: UUID, data: AuthorUpdate):
+    """Update author."""
+    try:
+        with AuthorRepository() as repo:
+            author = repo.get_author_by_id(author_id)
+            if not author:
+                raise AppException("Author not found", status_code=404)
+
+            updated_author = repo.update_author(
+                author,
+                data.model_dump(exclude_unset=True)
+            )
+
         await log_action(
             action="UPDATE",
             entity_type="AUTHOR",
@@ -77,29 +94,51 @@ async def update_author_helper(
                 )
             },
         )
+
         return updated_author
+
     except AppException:
         raise
     except Exception:
-        raise AppException("Something went wrong while updating author", 500)
+        raise AppException(
+            "Something went wrong while updating author",
+            status_code=500
+        )
 
 
-async def delete_author_helper(db: Session, author_id: int) -> dict:
+async def delete_author_service(author_id: UUID) -> dict:
+    """Delete author."""
     try:
-        author = get_author_by_id(db, author_id)
-        if not author:
-            raise AppException("Author not found", status_code=404)
+        with AuthorRepository() as repo:
+            author = repo.get_author_by_id(author_id)
+            if not author:
+                raise AppException("Author not found", status_code=404)
 
-        book_count = count_books_by_author(db, author_id)
-        if book_count > 0:
-            raise AppException(
-                f"Author cannot be deleted: {book_count} book(s) "
-                "reference this author.",
-                status_code=409,
-            )
-        delete_author(db, author)
-        return {"message": "Author deleted successfully"}
+            # Check books reference
+            with BookRepository() as book_repo:
+                book_count = book_repo.count_by_author(author_id)
+
+            if book_count > 0:
+                raise AppException(
+                    f"Author cannot be deleted: {book_count} book(s) reference this author.",
+                    status_code=409,
+                )
+
+            repo.delete_author(author)
+
+        await log_action(
+            action="DELETE",
+            entity_type="AUTHOR",
+            entity_id=author_id,
+            details={"message": "Author deleted"},
+        )
+
+        return {"detail": "Author deleted successfully"}
+
     except AppException:
         raise
     except Exception:
-        raise AppException("Something went wrong while deleting author", 500)
+        raise AppException(
+            "Something went wrong while deleting author",
+            status_code=500
+        )

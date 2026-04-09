@@ -1,4 +1,7 @@
+import uuid
+
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, text
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -8,14 +11,12 @@ from app.database import Base
 class Book(Base):
     __tablename__ = "books"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
     title = Column(String(200), nullable=False)
     isbn = Column(String(13), nullable=False, unique=True)
-    author_id = Column(Integer, ForeignKey("authors.id"), nullable=False)
-    category_id = Column(
-        Integer, ForeignKey("categories.id"), 
-        nullable=False
-    )
+    author_id = Column(UUID(as_uuid=True), ForeignKey("authors.id"), nullable=False)
+    category_id = Column(UUID(as_uuid=True), ForeignKey("categories.id"), nullable=False)
+
     published_year = Column(Integer)
     copies_available = Column(
         Integer, nullable=False, 

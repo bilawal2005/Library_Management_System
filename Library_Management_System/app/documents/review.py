@@ -1,14 +1,14 @@
 from datetime import datetime, timezone
 from typing import Optional
-
+from uuid import UUID
 from beanie import Document
 from pydantic import Field
 
 
 class Review(Document):
 
-    book_id: int
-    member_id: int
+    book_id: UUID
+    member_id: UUID
     rating: float = Field(..., ge=0, le=5)
     review_text: str
     tag: Optional[list[str]] = Field(default_factory=list)

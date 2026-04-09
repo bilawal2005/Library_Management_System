@@ -1,49 +1,54 @@
 from datetime import datetime, timezone
+from uuid import UUID
 from typing import List
 
-from sqlalchemy.orm import Session
-
 from app.exception import AppException
-from app.models.borrow_record import BorrowRecord
-from app.repositories.borrow_repo import (
-    create_borrow,
-    get_active_member,
-    get_book_for_update,
-    get_borrow_by_id,
-    get_borrow_records,
-    get_overdue_books,
-    mark_books_overdue,
-    return_borrow,
-)
+from app.repositories.borrow_repo import BorrowRepository
 from app.schemas.borrow_record import BorrowRecordCreate
 from app.utils.logger import log_action
+from app.services.notification_service import create_notification
 
-from .notification_service import create_notification
 
-
-def list_borrow_records_service(
-    db: Session, skip: int, limit: int
-) -> List[BorrowRecord]:
+def list_borrow_records_service(pagination) -> List:
+    """List borrow records with pagination."""
     try:
-        return get_borrow_records(db, skip, limit)
+        with BorrowRepository() as repo:
+            return repo.get_borrow_records(
+                skip=pagination.skip,
+                limit=pagination.limit
+            )
     except Exception:
-        raise AppException("Something went wrong while fetching borrow records", 500)
+        raise AppException(
+            "Something went wrong while fetching borrow records",
+            status_code=500
+        )
 
 
-async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> BorrowRecord:
+async def borrow_book_service(borrow: BorrowRecordCreate):
+    """Borrow a book."""
     try:
-        book = get_book_for_update(db, borrow.book_id)
-        if not book:
-            raise AppException("Book not found", status_code=404)
+        with BorrowRepository() as repo:
+            book = repo.get_book_for_update(borrow.book_id)
+            if not book:
+                raise AppException("Book not found", status_code=404)
 
-        if book.copies_available <= 0:
-            raise AppException("No copies available for this book", status_code=400)
+            if book.copies_available <= 0:
+                raise AppException(
+                    "No copies available for this book",
+                    status_code=400
+                )
 
-        member = get_active_member(db, borrow.member_id)
-        if not member:
-            raise AppException("Active Member not found", status_code=404)
+            member = repo.get_active_member(borrow.member_id)
+            if not member:
+                raise AppException(
+                    "Active Member not found",
+                    status_code=404
+                )
 
-        new_borrow = create_borrow(db, book, borrow.model_dump())
+            new_borrow = repo.create_borrow(
+                book,
+                borrow.model_dump()
+            )
 
         await log_action(
             action="BORROW",
@@ -66,23 +71,37 @@ async def borrow_book_service(db: Session, borrow: BorrowRecordCreate) -> Borrow
     except AppException:
         raise
     except Exception:
-        raise AppException("Something went wrong while borrowing book", 500)
+        raise AppException(
+            "Something went wrong while borrowing book",
+            status_code=500
+        )
 
 
-async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
+async def return_book_service(borrow_id: UUID):
+    """Return a borrowed book."""
     try:
-        borrow_record = get_borrow_by_id(db, borrow_id)
-        if not borrow_record:
-            raise AppException("Borrow record not found", status_code=404)
+        with BorrowRepository() as repo:
+            borrow_record = repo.get_borrow_by_id(borrow_id)
+            if not borrow_record:
+                raise AppException(
+                    "Borrow record not found",
+                    status_code=404
+                )
 
-        if borrow_record.status == "returned":
-            raise AppException("Book already returned", status_code=400)
+            if borrow_record.status == "returned":
+                raise AppException(
+                    "Book already returned",
+                    status_code=400
+                )
 
-        book = get_book_for_update(db, borrow_record.book_id)
-        if not book:
-            raise AppException("Book not found", status_code=404)
+            book = repo.get_book_for_update(borrow_record.book_id)
+            if not book:
+                raise AppException("Book not found", status_code=404)
 
-        updated_borrow = return_borrow(db, borrow_record, book)
+            updated_borrow = repo.return_borrow(
+                borrow_record,
+                book
+            )
 
         await log_action(
             action="RETURN",
@@ -105,14 +124,25 @@ async def return_book_service(db: Session, borrow_id: int) -> BorrowRecord:
     except AppException:
         raise
     except Exception:
-        raise AppException("Something went wrong while returning book", 500)
+        raise AppException(
+            "Something went wrong while returning book",
+            status_code=500
+        )
 
 
-def get_overdue_books_service(db: Session) -> List[BorrowRecord]:
+def get_overdue_books_service() -> List:
+    """Get overdue books and mark them."""
     try:
-        now = datetime.now(timezone.utc)
-        over_due_books = get_overdue_books(db, now)
-        mark_books_overdue(over_due_books)
-        return over_due_books
+        with BorrowRepository() as repo:
+            now = datetime.now(timezone.utc)
+            overdue_books = repo.get_overdue_books(now)
+            repo.mark_books_overdue(overdue_books)
+            return overdue_books
+
+    except AppException:
+        raise
     except Exception:
-        raise AppException("Something went wrong while fetching overdue books", 500)
+        raise AppException(
+            "Something went wrong while fetching overdue books",
+            status_code=500
+        )

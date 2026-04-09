@@ -1,4 +1,5 @@
 from typing import Optional
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
@@ -9,7 +10,7 @@ class CategoryCreate(BaseModel):
 
 
 class CategoryResponse(BaseModel):
-    id: int
+    id: UUID
     name: str
     description: Optional[str] = None
 

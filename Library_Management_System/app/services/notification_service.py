@@ -1,4 +1,5 @@
 from typing import List
+from uuid import UUID
 
 from beanie import PydanticObjectId
 
@@ -17,7 +18,7 @@ from app.schemas.notification import NotificationCreate
 
 @handle_exceptions("fetching notifications")
 async def get_member_notifications_helper(
-    member_id: int, skip: int = 0, limit: int = 10
+    member_id: UUID, skip: int = 0, limit: int = 10
 ) -> List[Notification]:
     return await get_notifications_by_member(member_id, skip, limit)
 
@@ -36,7 +37,7 @@ async def mark_notification_as_read_helper(
 
 @handle_exceptions("marking all notifications as read")
 async def mark_all_notifications_as_read_helper(
-    member_id: int,
+    member_id: UUID,
 ) -> List[Notification]:
     return await mark_all_notifications_as_read_db(member_id)
 
