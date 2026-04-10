@@ -1,6 +1,6 @@
-from uuid import UUID
 from datetime import datetime, timezone
 from typing import Dict, Optional
+from uuid import UUID
 
 from beanie import Document
 from pydantic import Field

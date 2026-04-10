@@ -3,8 +3,11 @@ from typing import Dict, Optional
 from uuid import UUID
 
 from beanie import PydanticObjectId
+from fastapi import Depends
 from pydantic import BaseModel, ConfigDict, Field
+
 from app.constant import PaginationConfig
+
 
 class ActivityLogResponse(BaseModel):
     id: PydanticObjectId
@@ -18,21 +21,42 @@ class ActivityLogResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class ActivityLogRequest(BaseModel):
-    action: Optional[str] = None
-    entity_type: Optional[str] = None
-    entity_id: Optional[UUID] = None
-    member_id: Optional[UUID] = None
-    start_date: Optional[datetime] = None
-    end_date: Optional[datetime] = None
-    pagination: PaginationConfig = Field(default_factory=PaginationConfig)
+
+class ActivityLogRequest:
+    def __init__(
+        self,
+        action: str | None = None,
+        entity_type: str | None = None,
+        entity_id: UUID | None = None,
+        member_id: UUID | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        pagination: PaginationConfig = Depends(),
+    ):
+        self.action = action
+        self.entity_type = entity_type
+        self.entity_id = entity_id
+        self.member_id = member_id
+        self.start_date = start_date
+        self.end_date = end_date
+        self.pagination = pagination
 
 
-class MemberActivityLogRequest(BaseModel):
-    member_id: UUID
-    pagination: PaginationConfig = Field(default_factory=PaginationConfig)
+class MemberActivityLogRequest:
+    def __init__(
+        self,
+        member_id: UUID,
+        pagination: PaginationConfig = Depends(),
+    ):
+        self.member_id = member_id
+        self.pagination = pagination
 
 
-class BookActivityLogRequest(BaseModel):
-    book_id: UUID
-    pagination: PaginationConfig = Field(default_factory=PaginationConfig)
+class BookActivityLogRequest:
+    def __init__(
+        self,
+        book_id: UUID,
+        pagination: PaginationConfig = Depends(),
+    ):
+        self.book_id = book_id
+        self.pagination = pagination

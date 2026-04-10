@@ -15,7 +15,7 @@ from app.repositories.review_repo import (
     get_reviews_by_book,
     update_review_in_db,
 )
-from app.schemas.review import ReviewCreate, ReviewUpdate,ReviewStatsResponse
+from app.schemas.review import ReviewCreate, ReviewStatsResponse, ReviewUpdate
 
 
 @handle_exceptions("fetching reviews")
@@ -26,12 +26,10 @@ async def get_reviews_for_book_service(
 
 
 @handle_exceptions("adding review")
-async def add_review_service(
-    book_id: UUID, review: ReviewCreate
-) -> Review:
-    
+async def add_review_service(book_id: UUID, review: ReviewCreate) -> Review:
+
     with BookRepository() as repo:
-        book = repo.get_by_id(book_id)    
+        book = repo.get_by_id(book_id)
     if not book:
         raise AppException("Book not found", status_code=404)
 
@@ -75,7 +73,7 @@ async def get_review_stats_service(book_id: UUID) -> dict:
     helpful_votes = sum([review.helpful_votes for review in reviews])
 
     return ReviewStatsResponse(
-        average_rating= average_rating,
-        total_reviews= total_reviews,
-        helpful_votes= helpful_votes,
+        average_rating=average_rating,
+        total_reviews=total_reviews,
+        helpful_votes=helpful_votes,
     )

@@ -13,13 +13,11 @@ def list_members_service(pagination) -> List:
     try:
         with MemberRepository() as repo:
             return repo.get_members(
-                skip=pagination.skip,
-                limit=pagination.limit
+                skip=pagination.skip, limit=pagination.limit
             )
     except Exception:
         raise AppException(
-            "Something went wrong while fetching members",
-            status_code=500
+            "Something went wrong while fetching members", status_code=500
         )
 
 
@@ -37,8 +35,7 @@ def get_member_service(member_id: UUID):
         raise
     except Exception:
         raise AppException(
-            "Something went wrong while fetching member",
-            status_code=500
+            "Something went wrong while fetching member", status_code=500
         )
 
 
@@ -48,10 +45,7 @@ async def register_member_service(member: MemberCreate):
         with MemberRepository() as repo:
             existing = repo.get_member_by_email(member.email)
             if existing:
-                raise AppException(
-                    "Email already registered",
-                    status_code=409
-                )
+                raise AppException("Email already registered", status_code=409)
 
             new_member = repo.create_member(member.model_dump())
 
@@ -69,15 +63,11 @@ async def register_member_service(member: MemberCreate):
         raise
     except Exception:
         raise AppException(
-            "Something went wrong while registering member",
-            status_code=500
+            "Something went wrong while registering member", status_code=500
         )
 
 
-async def update_member_service(
-    member_id: UUID,
-    member_data: MemberUpdate
-):
+async def update_member_service(member_id: UUID, member_data: MemberUpdate):
     """Update member."""
     try:
         with MemberRepository() as repo:
@@ -86,15 +76,17 @@ async def update_member_service(
                 raise AppException("Member not found", status_code=404)
 
             updated_member = repo.update_member(
-                db_member,
-                member_data.model_dump(exclude_unset=True)
+                db_member, member_data.model_dump(exclude_unset=True)
             )
 
         await create_notification(
             member_id=db_member.id,
             notification_type="UPDATE",
             title="Profile Updated",
-            message=f"{updated_member.name} profile has been updated successfully",
+            message=(
+                f"{updated_member.name} "
+                "profile has been updated successfully",
+            )
         )
 
         return updated_member
@@ -103,8 +95,7 @@ async def update_member_service(
         raise
     except Exception:
         raise AppException(
-            "Something went wrong while updating member",
-            status_code=500
+            "Something went wrong while updating member", status_code=500
         )
 
 
@@ -131,6 +122,5 @@ async def deactivate_member_service(member_id: UUID) -> dict:
         raise
     except Exception:
         raise AppException(
-            "Something went wrong while deactivating member",
-            status_code=500
+            "Something went wrong while deactivating member", status_code=500
         )

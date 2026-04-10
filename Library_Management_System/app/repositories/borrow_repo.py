@@ -68,11 +68,7 @@ class BorrowRepository:
 
         return borrow
 
-    def return_borrow(
-        self,
-        borrow: BorrowRecord,
-        book: Book
-    ) -> BorrowRecord:
+    def return_borrow(self, borrow: BorrowRecord, book: Book) -> BorrowRecord:
         borrow.status = "returned"
         borrow.return_date = datetime.now(timezone.utc)
 
@@ -86,8 +82,7 @@ class BorrowRepository:
         return (
             self.db.query(BorrowRecord)
             .filter(
-                BorrowRecord.due_date < now,
-                BorrowRecord.status != "returned"
+                BorrowRecord.due_date < now, BorrowRecord.status != "returned"
             )
             .all()
         )

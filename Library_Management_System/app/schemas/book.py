@@ -2,7 +2,9 @@ from datetime import datetime
 from typing import Annotated, Optional
 from uuid import UUID
 
+from fastapi import Depends
 from pydantic import BaseModel, ConfigDict, Field
+
 from app.constant import PaginationConfig
 
 ISBN_TYPE = Annotated[
@@ -46,13 +48,28 @@ class BookResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class ListBooksRequest(BaseModel):
-    author_id: Optional[UUID] = None
-    category_id: Optional[UUID] = None
-    pagination: PaginationConfig = Field(default_factory=PaginationConfig)
 
-class SearchBooksRequest(BaseModel):
-    title: Optional[str] = None
-    author: Optional[str] = None
-    isbn: Optional[str] = None
-    pagination: PaginationConfig = Field(default_factory=PaginationConfig)
+class ListBooksRequest:
+    def __init__(
+        self,
+        author_id: UUID | None = None,
+        category_id: UUID | None = None,
+        pagination: PaginationConfig = Depends(),
+    ):
+        self.author_id = author_id
+        self.category_id = category_id
+        self.pagination = pagination
+
+
+class SearchBooksRequest:
+    def __init__(
+        self,
+        title: str | None = None,
+        author: str | None = None,
+        isbn: str | None = None,
+        pagination: PaginationConfig = Depends(),
+    ):
+        self.title = title
+        self.author = author
+        self.isbn = isbn
+        self.pagination = pagination

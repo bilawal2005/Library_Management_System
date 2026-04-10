@@ -3,7 +3,12 @@ from uuid import UUID
 
 from app.exception import AppException
 from app.repositories.book_repo import BookRepository
-from app.schemas.book import BookCreate, BookUpdate, ListBooksRequest, SearchBooksRequest
+from app.schemas.book import (
+    BookCreate,
+    BookUpdate,
+    ListBooksRequest,
+    SearchBooksRequest,
+)
 from app.services.notification_service import create_notification
 from app.utils.logger import log_action
 
@@ -95,7 +100,9 @@ async def update_book_service(book_id: UUID, book_data: BookUpdate):
             entity_id=book.id,
             member_id=book.author_id,
             details={
-                "updated_fields": list(book_data.model_dump(exclude_unset=True).keys())
+                "updated_fields": list(
+                    book_data.model_dump(exclude_unset=True).keys()
+                )
             },
         )
 

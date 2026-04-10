@@ -27,18 +27,10 @@ class MemberRepository:
         return self.db.query(Member).offset(skip).limit(limit).all()
 
     def get_member_by_id(self, member_id: UUID) -> Optional[Member]:
-        return (
-            self.db.query(Member)
-            .filter(Member.id == member_id)
-            .first()
-        )
+        return self.db.query(Member).filter(Member.id == member_id).first()
 
     def get_member_by_email(self, email: str) -> Optional[Member]:
-        return (
-            self.db.query(Member)
-            .filter(Member.email == email)
-            .first()
-        )
+        return self.db.query(Member).filter(Member.email == email).first()
 
     def get_member_with_borrow_history(self, member_id: UUID) -> Member:
         return (

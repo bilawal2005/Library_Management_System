@@ -4,9 +4,10 @@ from app.documents.activity_log import ActivityLog
 from app.exception import handle_exceptions
 from app.schemas.activitylog import (
     ActivityLogRequest,
-    MemberActivityLogRequest,
     BookActivityLogRequest,
+    MemberActivityLogRequest,
 )
+
 
 @handle_exceptions("fetching activity logs")
 async def get_activity_logs_service(
@@ -31,7 +32,8 @@ async def get_activity_logs_service(
     return await (
         ActivityLog.find(*conditions)
         .skip(request.pagination.skip)
-        .limit(request.pagination.limit).to_list()
+        .limit(request.pagination.limit)
+        .to_list()
     )
 
 
@@ -56,7 +58,7 @@ async def get_book_activity_logs_service(
     return await (
         ActivityLog.find(
             ActivityLog.entity_type == "BOOK",
-            ActivityLog.entity_id == request.book_id
+            ActivityLog.entity_id == request.book_id,
         )
         .skip(request.pagination.skip)
         .limit(request.pagination.limit)

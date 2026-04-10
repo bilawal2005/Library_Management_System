@@ -33,9 +33,10 @@ class ReviewResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class ReviewStatsResponse(BaseModel):
     average_rating: float
     total_reviews: int
     helpful_votes: int
 
-    model_config=ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)

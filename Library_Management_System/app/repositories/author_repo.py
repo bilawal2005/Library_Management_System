@@ -1,10 +1,11 @@
 from typing import List, Optional
-from pydantic import EmailStr
-from sqlalchemy.orm import Session
 from uuid import UUID
 
-from app.models.author import Author
+from pydantic import EmailStr
+from sqlalchemy.orm import Session
+
 from app.dependencies.database import get_db
+from app.models.author import Author
 
 
 class AuthorRepository:

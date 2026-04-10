@@ -1,12 +1,12 @@
 from datetime import datetime, timezone
-from uuid import UUID
 from typing import List
+from uuid import UUID
 
 from app.exception import AppException
 from app.repositories.borrow_repo import BorrowRepository
 from app.schemas.borrow_record import BorrowRecordCreate
-from app.utils.logger import log_action
 from app.services.notification_service import create_notification
+from app.utils.logger import log_action
 
 
 def list_borrow_records_service(pagination) -> List:
@@ -14,13 +14,12 @@ def list_borrow_records_service(pagination) -> List:
     try:
         with BorrowRepository() as repo:
             return repo.get_borrow_records(
-                skip=pagination.skip,
-                limit=pagination.limit
+                skip=pagination.skip, limit=pagination.limit
             )
     except Exception:
         raise AppException(
             "Something went wrong while fetching borrow records",
-            status_code=500
+            status_code=500,
         )
 
 
@@ -34,21 +33,14 @@ async def borrow_book_service(borrow: BorrowRecordCreate):
 
             if book.copies_available <= 0:
                 raise AppException(
-                    "No copies available for this book",
-                    status_code=400
+                    "No copies available for this book", status_code=400
                 )
 
             member = repo.get_active_member(borrow.member_id)
             if not member:
-                raise AppException(
-                    "Active Member not found",
-                    status_code=404
-                )
+                raise AppException("Active Member not found", status_code=404)
 
-            new_borrow = repo.create_borrow(
-                book,
-                borrow.model_dump()
-            )
+            new_borrow = repo.create_borrow(book, borrow.model_dump())
 
         await log_action(
             action="BORROW",
@@ -72,8 +64,7 @@ async def borrow_book_service(borrow: BorrowRecordCreate):
         raise
     except Exception:
         raise AppException(
-            "Something went wrong while borrowing book",
-            status_code=500
+            "Something went wrong while borrowing book", status_code=500
         )
 
 
@@ -83,25 +74,16 @@ async def return_book_service(borrow_id: UUID):
         with BorrowRepository() as repo:
             borrow_record = repo.get_borrow_by_id(borrow_id)
             if not borrow_record:
-                raise AppException(
-                    "Borrow record not found",
-                    status_code=404
-                )
+                raise AppException("Borrow record not found", status_code=404)
 
             if borrow_record.status == "returned":
-                raise AppException(
-                    "Book already returned",
-                    status_code=400
-                )
+                raise AppException("Book already returned", status_code=400)
 
             book = repo.get_book_for_update(borrow_record.book_id)
             if not book:
                 raise AppException("Book not found", status_code=404)
 
-            updated_borrow = repo.return_borrow(
-                borrow_record,
-                book
-            )
+            updated_borrow = repo.return_borrow(borrow_record, book)
 
         await log_action(
             action="RETURN",
@@ -125,8 +107,7 @@ async def return_book_service(borrow_id: UUID):
         raise
     except Exception:
         raise AppException(
-            "Something went wrong while returning book",
-            status_code=500
+            "Something went wrong while returning book", status_code=500
         )
 
 
@@ -144,5 +125,5 @@ def get_overdue_books_service() -> List:
     except Exception:
         raise AppException(
             "Something went wrong while fetching overdue books",
-            status_code=500
+            status_code=500,
         )

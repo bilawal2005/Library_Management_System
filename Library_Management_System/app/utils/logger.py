@@ -1,6 +1,7 @@
 import logging
 from typing import Dict, Optional
 from uuid import UUID
+
 from app.documents.activity_log import ActivityLog
 
 logger = logging.getLogger(__name__)

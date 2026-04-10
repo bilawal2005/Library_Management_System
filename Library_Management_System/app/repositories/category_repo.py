@@ -24,11 +24,7 @@ class CategoryRepository:
             pass
 
     def get_category_by_name(self, name: str) -> Optional[Category]:
-        return (
-            self.db.query(Category)
-            .filter(Category.name == name)
-            .first()
-        )
+        return self.db.query(Category).filter(Category.name == name).first()
 
     def create_category(self, data: dict) -> Category:
         category = Category(**data)
@@ -37,18 +33,11 @@ class CategoryRepository:
         return category
 
     def get_all_categories(self, skip: int, limit: int) -> List[Category]:
-        return (
-            self.db.query(Category)
-            .offset(skip)
-            .limit(limit)
-            .all()
-        )
+        return self.db.query(Category).offset(skip).limit(limit).all()
 
     def get_category_by_id(self, category_id: UUID) -> Optional[Category]:
         return (
-            self.db.query(Category)
-            .filter(Category.id == category_id)
-            .first()
+            self.db.query(Category).filter(Category.id == category_id).first()
         )
 
     def delete_category(self, category: Category) -> None:

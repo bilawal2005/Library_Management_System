@@ -1,10 +1,12 @@
 from typing import List, Optional
-from sqlalchemy.orm import Session
 from uuid import UUID
+
+from sqlalchemy.orm import Session
 
 from app.dependencies.database import get_db
 from app.models.author import Author
 from app.models.book import Book
+
 
 class BookRepository:
     def __init__(self):

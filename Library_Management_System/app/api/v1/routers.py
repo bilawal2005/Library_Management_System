@@ -2,16 +2,6 @@ from typing import List
 
 from fastapi import APIRouter
 
-from app.constant import SERVICE_BASE_PATH
-from app.schemas.activitylog import ActivityLogResponse
-from app.schemas.author import AuthorResponse
-from app.schemas.book import BookResponse
-from app.schemas.borrow_record import BorrowRecordResponse
-from app.schemas.category import CategoryResponse
-from app.schemas.member import MemberDetailResponse, MemberResponse
-from app.schemas.notification import NotificationResponse
-from app.schemas.review import ReviewResponse,ReviewStatsResponse
-
 from app.api.v1.endpoints.authors import (
     create_author,
     delete_author,
@@ -64,146 +54,272 @@ from app.api.v1.endpoints.reviews import (
     update_review,
 )
 
+from app.constant import SERVICE_BASE_PATH
+
+from app.schemas.activitylog import ActivityLogResponse
+from app.schemas.author import AuthorResponse
+from app.schemas.book import BookResponse
+from app.schemas.borrow_record import BorrowRecordResponse
+from app.schemas.category import CategoryResponse
+from app.schemas.member import MemberDetailResponse, MemberResponse
+from app.schemas.notification import NotificationResponse
+from app.schemas.review import ReviewResponse, ReviewStatsResponse
+
 
 def get_main_router() -> APIRouter:
-
     router = APIRouter(prefix=SERVICE_BASE_PATH)
 
-    router.post("/authors", tags=["Authors"], response_model=AuthorResponse)(
-        create_author
+    router.add_api_route(
+        "/authors",
+        create_author,
+        methods=["POST"],
+        tags=["Authors"],
+        response_model=AuthorResponse,
     )
-    router.get("/authors", tags=["Authors"], response_model=List[AuthorResponse])(
-        list_authors
+    router.add_api_route(
+        "/authors",
+        list_authors,
+        methods=["GET"],
+        tags=["Authors"],
+        response_model=List[AuthorResponse],
     )
-    router.get("/authors/{author_id}", tags=["Authors"], response_model=AuthorResponse)(
-        get_author
+    router.add_api_route(
+        "/authors/{author_id}",
+        get_author,
+        methods=["GET"],
+        tags=["Authors"],
+        response_model=AuthorResponse,
     )
-    router.put("/authors/{author_id}", tags=["Authors"], response_model=AuthorResponse)(
-        update_author
+    router.add_api_route(
+        "/authors/{author_id}",
+        update_author,
+        methods=["PUT"],
+        tags=["Authors"],
+        response_model=AuthorResponse,
     )
-    router.delete("/authors/{author_id}", tags=["Authors"], response_model=dict)(
-        delete_author
+    router.add_api_route(
+        "/authors/{author_id}",
+        delete_author,
+        methods=["DELETE"],
+        tags=["Authors"],
+        response_model=dict,
     )
 
-    router.get("/books/search", tags=["Books"], response_model=List[BookResponse])(
-        search_books
+    router.add_api_route(
+        "/books/search",
+        search_books,
+        methods=["GET"],
+        tags=["Books"],
+        response_model=List[BookResponse],
     )
-    router.get("/books", tags=["Books"], response_model=List[BookResponse])(list_books)
-    router.get("/books/{book_id}", tags=["Books"], response_model=BookResponse)(
-        get_book
+    router.add_api_route(
+        "/books",
+        list_books,
+        methods=["GET"],
+        tags=["Books"],
+        response_model=List[BookResponse],
     )
-    router.post("/books", tags=["Books"], response_model=BookResponse)(create_book)
-    router.put("/books/{book_id}", tags=["Books"], response_model=BookResponse)(
-        update_book
+    router.add_api_route(
+        "/books/{book_id}",
+        get_book,
+        methods=["GET"],
+        tags=["Books"],
+        response_model=BookResponse,
     )
-    router.delete("/books/{book_id}", tags=["Books"], response_model=dict)(delete_book)
+    router.add_api_route(
+        "/books",
+        create_book,
+        methods=["POST"],
+        tags=["Books"],
+        response_model=BookResponse,
+    )
+    router.add_api_route(
+        "/books/{book_id}",
+        update_book,
+        methods=["PUT"],
+        tags=["Books"],
+        response_model=BookResponse,
+    )
+    router.add_api_route(
+        "/books/{book_id}",
+        delete_book,
+        methods=["DELETE"],
+        tags=["Books"],
+        response_model=dict,
+    )
 
-    router.get(
+    router.add_api_route(
         "/borrows",
+        list_borrow_records,
+        methods=["GET"],
         tags=["Borrow_Records"],
         response_model=List[BorrowRecordResponse],
-    )(list_borrow_records)
-    router.post(
+    )
+    router.add_api_route(
         "/borrows",
+        borrow_book,
+        methods=["POST"],
         tags=["Borrow_Records"],
         response_model=BorrowRecordResponse,
-    )(borrow_book)
-    router.get(
+    )
+    router.add_api_route(
         "/borrows/overdue",
+        get_overdue_books,
+        methods=["GET"],
         tags=["Borrow_Records"],
         response_model=List[BorrowRecordResponse],
-    )(get_overdue_books)
-    router.put(
+    )
+    router.add_api_route(
         "/borrows/{borrow_id}/return",
+        return_book,
+        methods=["PUT"],
         tags=["Borrow_Records"],
         response_model=BorrowRecordResponse,
-    )(return_book)
-
-    router.post("/categories", tags=["Categories"], response_model=CategoryResponse)(
-        create_category
     )
-    router.get(
+
+    router.add_api_route(
         "/categories",
+        create_category,
+        methods=["POST"],
+        tags=["Categories"],
+        response_model=CategoryResponse,
+    )
+    router.add_api_route(
+        "/categories",
+        list_categories,
+        methods=["GET"],
         tags=["Categories"],
         response_model=List[CategoryResponse],
-    )(list_categories)
-    router.delete(
-        "/categories/{category_id}", tags=["Categories"], response_model=dict
-    )(delete_category)
+    )
+    router.add_api_route(
+        "/categories/{category_id}",
+        delete_category,
+        methods=["DELETE"],
+        tags=["Categories"],
+        response_model=dict,
+    )
 
-    router.get(
+    router.add_api_route(
         "/logs",
+        get_activity_logs,
+        methods=["GET"],
         tags=["Activity_Logs"],
         response_model=List[ActivityLogResponse],
-    )(get_activity_logs)
-    router.get(
+    )
+    router.add_api_route(
         "/logs/member/{member_id}",
+        get_member_activity_logs,
+        methods=["GET"],
         tags=["Activity_Logs"],
         response_model=List[ActivityLogResponse],
-    )(get_member_activity_logs)
-    router.get(
+    )
+    router.add_api_route(
         "/logs/book/{book_id}",
+        get_book_activity_logs,
+        methods=["GET"],
         tags=["Activity_Logs"],
         response_model=List[ActivityLogResponse],
-    )(get_book_activity_logs)
+    )
 
-    router.get("/members", tags=["Members"], response_model=List[MemberResponse])(
-        list_members
+    router.add_api_route(
+        "/members",
+        list_members,
+        methods=["GET"],
+        tags=["Members"],
+        response_model=List[MemberResponse],
     )
-    router.get(
-        "/members/{member_id}", tags=["Members"], response_model=MemberDetailResponse
-    )(get_member)
-    router.post("/members", tags=["Members"], response_model=MemberResponse)(
-        register_member
+    router.add_api_route(
+        "/members/{member_id}",
+        get_member,
+        methods=["GET"],
+        tags=["Members"],
+        response_model=MemberDetailResponse,
     )
-    router.put("/members/{member_id}", tags=["Members"], response_model=MemberResponse)(
-        update_member
+    router.add_api_route(
+        "/members",
+        register_member,
+        methods=["POST"],
+        tags=["Members"],
+        response_model=MemberResponse,
     )
-    router.patch(
+    router.add_api_route(
+        "/members/{member_id}",
+        update_member,
+        methods=["PUT"],
+        tags=["Members"],
+        response_model=MemberResponse,
+    )
+    router.add_api_route(
         "/members/{member_id}/deactivate",
+        deactivate_member,
+        methods=["PATCH"],
         tags=["Members"],
         response_model=dict,
-    )(deactivate_member)
+    )
 
-    router.get(
+    router.add_api_route(
         "/notifications/members/{member_id}",
+        get_member_notifications,
+        methods=["GET"],
         tags=["Notifications"],
         response_model=List[NotificationResponse],
-    )(get_member_notifications)
-    router.put(
+    )
+    router.add_api_route(
         "/notifications/{notification_id}/read",
+        mark_notification_as_read,
+        methods=["PUT"],
         tags=["Notifications"],
         response_model=NotificationResponse,
-    )(mark_notification_as_read)
-    router.put(
+    )
+    router.add_api_route(
         "/notifications/members/{member_id}/read_all",
+        mark_all_notifications_as_read,
+        methods=["PUT"],
         tags=["Notifications"],
         response_model=List[NotificationResponse],
-    )(mark_all_notifications_as_read)
-    router.delete(
+    )
+    router.add_api_route(
         "/notifications/{notification_id}",
+        delete_notification,
+        methods=["DELETE"],
         tags=["Notifications"],
         response_model=dict,
-    )(delete_notification)
+    )
 
-    router.get(
+    router.add_api_route(
         "/reviews/books/{book_id}",
+        get_reviews_for_book,
+        methods=["GET"],
         tags=["Reviews"],
         response_model=List[ReviewResponse],
-    )(get_reviews_for_book)
-    router.post(
+    )
+    router.add_api_route(
         "/reviews/books/{book_id}",
+        add_review,
+        methods=["POST"],
         tags=["Reviews"],
         response_model=ReviewResponse,
-    )(add_review)
-    router.put("/reviews/{review_id}", tags=["Reviews"], response_model=ReviewResponse)(
-        update_review
     )
-    router.delete("/reviews/{review_id}", tags=["Reviews"], response_model=dict)(
-        delete_review
+    router.add_api_route(
+        "/reviews/{review_id}",
+        update_review,
+        methods=["PUT"],
+        tags=["Reviews"],
+        response_model=ReviewResponse,
     )
-    router.get("/reviews/books/{book_id}/stats", tags=["Reviews"], response_model=ReviewStatsResponse)(
-        get_review_stats
+    router.add_api_route(
+        "/reviews/{review_id}",
+        delete_review,
+        methods=["DELETE"],
+        tags=["Reviews"],
+        response_model=dict,
+    )
+    router.add_api_route(
+        "/reviews/books/{book_id}/stats",
+        get_review_stats,
+        methods=["GET"],
+        tags=["Reviews"],
+        response_model=ReviewStatsResponse,
     )
 
     return router
