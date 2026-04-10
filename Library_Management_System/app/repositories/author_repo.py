@@ -1,6 +1,6 @@
 from typing import List, Optional
 from uuid import UUID
-
+from fastapi import Depends
 from pydantic import EmailStr
 from sqlalchemy.orm import Session
 
@@ -9,9 +9,8 @@ from app.models.author import Author
 
 
 class AuthorRepository:
-    def __init__(self):
-        self._gen = get_db()
-        self.db: Session = next(self._gen)
+    def __init__(self,db:Session=Depends(get_db)):
+        self.db=db
 
     def __enter__(self):
         return self

@@ -1,10 +1,13 @@
 from http import HTTPStatus
 from uuid import UUID
+import logging
 
 from beanie import PydanticObjectId
 from fastapi import Depends
 
 from app.constant import PaginationConfig
+from app.exception import AppException
+from app.schemas.response import Response
 from app.schemas.review import ReviewCreate, ReviewUpdate
 from app.services.review_service import (
     add_review_service,
@@ -13,34 +16,150 @@ from app.services.review_service import (
     get_reviews_for_book_service,
     update_review_service,
 )
-from app.utils.response_handler import handle_response
+
+logger = logging.getLogger(__name__)
 
 
-@handle_response()
 async def get_reviews_for_book(
     book_id: UUID,
     pagination: PaginationConfig = Depends(),
 ):
-    return await get_reviews_for_book_service(
-        book_id, pagination.skip, pagination.limit
-    )
+    try:
+        result = await get_reviews_for_book_service(
+            book_id, pagination.skip, pagination.limit
+        )
+
+        logger.info(f"Fetched reviews for book {book_id}")
+
+        return Response.build_success_response(
+            data=result,
+            status_code=HTTPStatus.OK,
+        )
+
+    except AppException as e:
+        logger.error(f"App error while fetching reviews: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors=e.message,
+            status_code=e.status_code,
+        )
+
+    except Exception as e:
+        logger.error(f"Unexpected error while fetching reviews: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors="Failed to fetch reviews",
+            status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
+        )
 
 
-@handle_response(success_status=HTTPStatus.CREATED)
 async def add_review(book_id: UUID, review: ReviewCreate):
-    return await add_review_service(book_id, review)
+    try:
+        result = await add_review_service(book_id, review)
+
+        logger.info(f"Added review for book {book_id}")
+
+        return Response.build_success_response(
+            data=result,
+            status_code=HTTPStatus.CREATED,
+        )
+
+    except AppException as e:
+        logger.error(f"App error while adding review: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors=e.message,
+            status_code=e.status_code,
+        )
+
+    except Exception as e:
+        logger.error(f"Unexpected error while adding review: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors="Failed to add review",
+            status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
+        )
 
 
-@handle_response()
 async def update_review(review_id: PydanticObjectId, review: ReviewUpdate):
-    return await update_review_service(review_id, review)
+    try:
+        result = await update_review_service(review_id, review)
+
+        logger.info(f"Updated review {review_id}")
+
+        return Response.build_success_response(
+            data=result,
+            status_code=HTTPStatus.OK,
+        )
+
+    except AppException as e:
+        logger.error(f"App error while updating review {review_id}: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors=e.message,
+            status_code=e.status_code,
+        )
+
+    except Exception as e:
+        logger.error(f"Unexpected error while updating review {review_id}: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors="Failed to update review",
+            status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
+        )
 
 
-@handle_response()
 async def delete_review(review_id: PydanticObjectId):
-    return await delete_review_service(review_id)
+    try:
+        result = await delete_review_service(review_id)
+
+        logger.info(f"Deleted review {review_id}")
+
+        return Response.build_success_response(
+            data=result,
+            status_code=HTTPStatus.OK,
+        )
+
+    except AppException as e:
+        logger.error(f"App error while deleting review {review_id}: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors=e.message,
+            status_code=e.status_code,
+        )
+
+    except Exception as e:
+        logger.error(f"Unexpected error while deleting review {review_id}: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors="Failed to delete review",
+            status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
+        )
 
 
-@handle_response()
 async def get_review_stats(book_id: UUID):
-    return await get_review_stats_service(book_id)
+    try:
+        result = await get_review_stats_service(book_id)
+
+        logger.info(f"Fetched review stats for book {book_id}")
+
+        return Response.build_success_response(
+            data=result,
+            status_code=HTTPStatus.OK,
+        )
+
+    except AppException as e:
+        logger.error(f"App error while fetching review stats: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors=e.message,
+            status_code=e.status_code,
+        )
+
+    except Exception as e:
+        logger.error(f"Unexpected error while fetching review stats: {e}", exc_info=True)
+
+        return Response.build_error_response(
+            errors="Failed to fetch review stats",
+            status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
+        )

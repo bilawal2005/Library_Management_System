@@ -1,5 +1,4 @@
 import logging
-from functools import wraps
 
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
@@ -27,21 +26,3 @@ async def generic_exception_handler(request: Request, exc: Exception):
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"error": "Internal server error"},
     )
-
-
-def handle_exceptions(message: str):
-    def decorator(func):
-        @wraps(func)
-        async def wrapper(*args, **kwargs):
-            try:
-                return await func(*args, **kwargs)
-            except AppException:
-                raise
-            except Exception as e:
-                raise AppException(
-                    f"Something went wrong while {message}", 500
-                ) from e
-
-        return wrapper
-
-    return decorator

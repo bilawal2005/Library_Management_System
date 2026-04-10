@@ -1,7 +1,7 @@
 from typing import List
 
 from app.documents.activity_log import ActivityLog
-from app.exception import handle_exceptions
+from app.exception import AppException
 from app.schemas.activitylog import (
     ActivityLogRequest,
     BookActivityLogRequest,
@@ -9,58 +9,82 @@ from app.schemas.activitylog import (
 )
 
 
-@handle_exceptions("fetching activity logs")
 async def get_activity_logs_service(
     request: ActivityLogRequest,
 ) -> List[ActivityLog]:
+    try:
+        conditions = []
 
-    conditions = []
+        if request.action:
+            conditions.append(ActivityLog.action == request.action)
+        if request.entity_type:
+            conditions.append(ActivityLog.entity_type == request.entity_type)
+        if request.entity_id is not None:
+            conditions.append(ActivityLog.entity_id == request.entity_id)
+        if request.member_id is not None:
+            conditions.append(ActivityLog.member_id == request.member_id)
+        if request.start_date:
+            conditions.append(ActivityLog.timestamp >= request.start_date)
+        if request.end_date:
+            conditions.append(ActivityLog.timestamp <= request.end_date)
 
-    if request.action:
-        conditions.append(ActivityLog.action == request.action)
-    if request.entity_type:
-        conditions.append(ActivityLog.entity_type == request.entity_type)
-    if request.entity_id is not None:
-        conditions.append(ActivityLog.entity_id == request.entity_id)
-    if request.member_id is not None:
-        conditions.append(ActivityLog.member_id == request.member_id)
-    if request.start_date:
-        conditions.append(ActivityLog.timestamp >= request.start_date)
-    if request.end_date:
-        conditions.append(ActivityLog.timestamp <= request.end_date)
+        return await (
+            ActivityLog.find(*conditions)
+            .skip(request.pagination.skip)
+            .limit(request.pagination.limit)
+            .to_list()
+        )
 
-    return await (
-        ActivityLog.find(*conditions)
-        .skip(request.pagination.skip)
-        .limit(request.pagination.limit)
-        .to_list()
-    )
+    except AppException:
+        raise
+
+    except Exception as e:
+        raise AppException(
+            "Something went wrong while fetching activity logs",
+            status_code=500,
+        ) from e
 
 
-@handle_exceptions("fetching member activity logs")
 async def get_member_activity_logs_service(
     request: MemberActivityLogRequest,
 ) -> List[ActivityLog]:
+    try:
+        return await (
+            ActivityLog.find(ActivityLog.member_id == request.member_id)
+            .skip(request.pagination.skip)
+            .limit(request.pagination.limit)
+            .to_list()
+        )
 
-    return await (
-        ActivityLog.find(ActivityLog.member_id == request.member_id)
-        .skip(request.pagination.skip)
-        .limit(request.pagination.limit)
-        .to_list()
-    )
+    except AppException:
+        raise
+
+    except Exception as e:
+        raise AppException(
+            "Something went wrong while fetching member activity logs",
+            status_code=500,
+        ) from e
 
 
-@handle_exceptions("fetching book activity logs")
 async def get_book_activity_logs_service(
     request: BookActivityLogRequest,
 ) -> List[ActivityLog]:
-
-    return await (
-        ActivityLog.find(
-            ActivityLog.entity_type == "BOOK",
-            ActivityLog.entity_id == request.book_id,
+    try:
+        return await (
+            ActivityLog.find(
+                ActivityLog.entity_type == "BOOK",
+                ActivityLog.entity_id == request.book_id,
+            )
+            .skip(request.pagination.skip)
+            .limit(request.pagination.limit)
+            .to_list()
         )
-        .skip(request.pagination.skip)
-        .limit(request.pagination.limit)
-        .to_list()
-    )
+
+    except AppException:
+        raise
+
+    except Exception as e:
+        raise AppException(
+            "Something went wrong while fetching book activity logs",
+            status_code=500,
+        ) from e
