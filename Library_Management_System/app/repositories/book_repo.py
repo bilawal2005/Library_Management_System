@@ -20,8 +20,12 @@ from app.utils.logger import log_action
 
 
 class BookRepository:
-    def __init__(self, db: Session = Depends(get_db)):
+    def __init__(
+            self, db: Session = Depends(get_db),
+            notification_repo: NotificationRepository = Depends()
+        ):
         self.db = db
+        self.notification_repo = notification_repo
 
     def get_by_id(self, book_id: UUID) -> Optional[Book]:
         return self.db.query(Book).filter(Book.id == book_id).first()
@@ -111,8 +115,7 @@ class BookRepository:
                 member_id=new_book.author_id,
                 details={"title": new_book.title},
             )
-            notification_repo = NotificationRepository()
-            await notification_repo.create_notification(
+            await self.notification_repo.create_notification(
                 member_id=new_book.author_id,
                 notification_type="NEW_BOOK",
                 title="New Book Added",

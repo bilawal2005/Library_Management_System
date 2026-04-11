@@ -18,9 +18,13 @@ from app.utils.logger import log_action
 
 
 class BorrowRepository:
-    def __init__(self, db: Session = Depends(get_db)):
+    def __init__(
+            self, db: Session = Depends(get_db),
+            notification_repo: NotificationRepository = Depends()
+        ):
         self.db = db
-
+        self.notification_repo = notification_repo
+        
     def get_borrow_records(self, skip: int, limit: int) -> List[BorrowRecord]:
         return self.db.query(BorrowRecord).offset(skip).limit(limit).all()
 
@@ -128,8 +132,7 @@ class BorrowRepository:
                 member_id=member.id,
                 details={"borrow_id": new_borrow.id},
             )
-            notification_repo = NotificationRepository()
-            await notification_repo.create_notification(
+            await self.notification_repo.create_notification(
                 member_id=member.id,
                 notification_type="BORROW",
                 title="Book Borrowed",
@@ -169,8 +172,7 @@ class BorrowRepository:
                 member_id=borrow_record.member_id,
                 details={"borrow_id": borrow_record.id},
             )
-            notification_repo = NotificationRepository()
-            await notification_repo.create_notification(
+            await self.notification_repo.create_notification(
                 member_id=borrow_record.member_id,
                 notification_type="RETURN",
                 title="Book Returned",

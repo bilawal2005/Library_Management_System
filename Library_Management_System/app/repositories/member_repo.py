@@ -14,8 +14,12 @@ from app.utils.logger import log_action
 
 
 class MemberRepository:
-    def __init__(self, db: Session = Depends(get_db)):
+    def __init__(
+            self, db: Session = Depends(get_db),
+            notification_repo: NotificationRepository = Depends()
+        ):
         self.db = db
+        self.notification_repo = notification_repo
 
     def get_members(self, skip: int, limit: int) -> List[Member]:
         return self.db.query(Member).offset(skip).limit(limit).all()
@@ -122,8 +126,7 @@ class MemberRepository:
                 db_member,
                 member_data.model_dump(exclude_unset=True),
             )
-            notification_repo = NotificationRepository()
-            await notification_repo.create_notification(
+            await self.notification_repo.create_notification(
                 member_id=db_member.id,
                 notification_type="UPDATE",
                 title="Profile Updated",
@@ -150,8 +153,7 @@ class MemberRepository:
 
             self.deactivate(db_member)
 
-            notification_repo = NotificationRepository()
-            await notification_repo.create_notification(
+            await self.notification_repo.create_notification(
                 member_id=db_member.id,
                 notification_type="DEACTIVATE",
                 title="Account Deactivated",
