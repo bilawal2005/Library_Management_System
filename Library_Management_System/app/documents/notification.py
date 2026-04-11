@@ -7,7 +7,6 @@ from pydantic import Field
 
 
 class Notification(Document):
-
     member_id: UUID
     notification_type: str
     title: str

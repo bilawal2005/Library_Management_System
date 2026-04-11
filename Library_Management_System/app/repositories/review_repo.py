@@ -1,55 +1,103 @@
-from datetime import datetime, timezone
-from typing import List, Optional
+from statistics import mean
+from typing import List
 from uuid import UUID
 
 from beanie import PydanticObjectId
 
 from app.documents.review import Review
+from app.exception import AppException
+from app.schemas.review import ReviewCreate, ReviewResponse, ReviewUpdate
 
 
-async def get_reviews_by_book(
-    book_id: UUID, skip: int, limit: int
-) -> List[Review]:
-    return (
-        await Review.find(Review.book_id == book_id)
-        .skip(skip)
-        .limit(limit)
-        .to_list()
-    )
+class ReviewRepository:
+    async def get_reviews_for_book(
+        self, book_id: UUID, skip: int, limit: int
+    ) -> List[ReviewResponse]:
+        reviews = (
+            await Review.find(Review.book_id == book_id)
+            .skip(skip)
+            .limit(limit)
+            .to_list()
+        )
+        return [ReviewResponse.model_validate(review) for review in reviews]
 
+    async def add_review(self, book_id: UUID, review: ReviewCreate) -> Review:
+        try:
+            review_obj = Review(
+                **review.model_dump(),
+                book_id=book_id,
+                helpful_votes=0,
+            )
+            await review_obj.insert()
+            return ReviewResponse.model_validate(review_obj)
 
-async def get_review_by_id(review_id: PydanticObjectId) -> Optional[Review]:
-    return await Review.get(review_id)
+        except Exception:
+            raise AppException(
+                "Something went wrong while adding review",
+                status_code=500,
+            )
 
+    async def update_review(
+        self, review_id: PydanticObjectId, review: ReviewUpdate
+    ) -> Review:
+        try:
+            existing = await Review.get(review_id)
 
-async def create_review_in_db(data: dict, book_id: UUID) -> Review:
-    now = datetime.now(timezone.utc)
+            if not existing:
+                raise AppException("Review not found", status_code=404)
 
-    review = Review(
-        **data,
-        book_id=book_id,
-        created_at=now,
-        updated_at=now,
-        helpful_votes=0
-    )
+            data = review.model_dump(exclude_unset=True)
 
-    await review.insert()
-    return review
+            for key, value in data.items():
+                setattr(existing, key, value)
 
+            await existing.save()
+            return ReviewResponse.model_validate(existing)
 
-async def update_review_in_db(review: Review, data: dict) -> Review:
-    for key, value in data.items():
-        setattr(review, key, value)
+        except AppException:
+            raise
+        except Exception:
+            raise AppException(
+                "Something went wrong while updating review",
+                status_code=500,
+            )
 
-    review.updated_at = datetime.now(timezone.utc)
+    async def delete_review(self, review_id: PydanticObjectId) -> dict:
+        try:
+            review = await Review.get(review_id)
 
-    await review.save()
-    return review
+            if not review:
+                raise AppException("Review not found", status_code=404)
 
+            await review.delete()
 
-async def delete_review_in_db(review: Review) -> None:
-    await review.delete()
+            return {"message": "Review deleted successfully"}
 
+        except AppException:
+            raise
+        except Exception:
+            raise AppException(
+                "Something went wrong while deleting review",
+                status_code=500,
+            )
 
-async def get_all_reviews_by_book(book_id: UUID) -> List[Review]:
-    return await Review.find(Review.book_id == book_id).to_list()
+    async def get_review_stats(self, book_id: UUID) -> dict:
+        try:
+            reviews = await Review.find(Review.book_id == book_id).to_list()
+
+            if not reviews:
+                raise AppException("No reviews found", status_code=404)
+
+            return {
+                "average_rating": mean([r.rating for r in reviews]),
+                "total_reviews": len(reviews),
+                "helpful_votes": sum([r.helpful_votes for r in reviews]),
+            }
+
+        except AppException:
+            raise
+        except Exception:
+            raise AppException(
+                "Something went wrong while fetching review stats",
+                status_code=500,
+            )

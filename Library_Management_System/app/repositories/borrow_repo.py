@@ -2,30 +2,24 @@ from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 from uuid import UUID
 
+from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.constant import PaginationConfig
 from app.dependencies.database import get_db
+from app.exception import AppException
 from app.models.book import Book
 from app.models.borrow_record import BorrowRecord
 from app.models.member import Member
+from app.repositories.notification_repo import NotificationRepository
+from app.schemas.borrow_record import BorrowRecordResponse
+from app.utils.logger import log_action
 
 
 class BorrowRepository:
-    def __init__(self):
-        self._gen = get_db()
-        self.db: Session = next(self._gen)
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        if exc_type:
-            self.db.rollback()
-        try:
-            next(self._gen)
-        except StopIteration:
-            pass
+    def __init__(self, db: Session = Depends(get_db)):
+        self.db = db
 
     def get_borrow_records(self, skip: int, limit: int) -> List[BorrowRecord]:
         return self.db.query(BorrowRecord).offset(skip).limit(limit).all()
@@ -58,12 +52,12 @@ class BorrowRepository:
             **data,
             borrow_date=borrow_date,
             due_date=due_date,
-            return_date=None
+            return_date=None,
+            status="borrowed",
         )
 
         self.db.add(borrow)
         book.copies_available -= 1
-
         self.db.flush()
 
         return borrow
@@ -73,12 +67,11 @@ class BorrowRepository:
         borrow.return_date = datetime.now(timezone.utc)
 
         book.copies_available += 1
-
         self.db.flush()
 
         return borrow
 
-    def get_overdue_books(self, now: datetime) -> List[BorrowRecord]:
+    def get_overdue_books_service(self, now: datetime) -> List:
         return (
             self.db.query(BorrowRecord)
             .filter(
@@ -92,3 +85,121 @@ class BorrowRepository:
             if borrow.status != "overdue":
                 borrow.status = "overdue"
         self.db.flush()
+
+    def list_borrow_records(
+        self, pagination: PaginationConfig
+    ) -> List[BorrowRecordResponse]:
+        try:
+            records = self.get_borrow_records(
+                skip=pagination.skip,
+                limit=pagination.limit,
+            )
+            return [
+                BorrowRecordResponse.model_validate(record)
+                for record in records
+            ]
+        except Exception:
+            raise AppException(
+                "Something went wrong while fetching borrow records",
+                status_code=500,
+            )
+
+    async def borrow_book(self, borrow) -> BorrowRecordResponse:
+        try:
+            book = self.get_book_for_update(borrow.book_id)
+            if not book:
+                raise AppException("Book not found", status_code=404)
+
+            if book.copies_available <= 0:
+                raise AppException(
+                    "No copies available for this book", status_code=400
+                )
+
+            member = self.get_active_member(borrow.member_id)
+            if not member:
+                raise AppException("Active Member not found", status_code=404)
+
+            new_borrow = self.create_borrow(book, borrow.model_dump())
+
+            await log_action(
+                action="BORROW",
+                entity_type="BOOK",
+                entity_id=book.id,
+                member_id=member.id,
+                details={"borrow_id": new_borrow.id},
+            )
+            notification_repo = NotificationRepository()
+            await notification_repo.create_notification(
+                member_id=member.id,
+                notification_type="BORROW",
+                title="Book Borrowed",
+                message=f"You borrowed '{book.title}'",
+                metadata={"book_id": book.id},
+            )
+
+            return BorrowRecordResponse.model_validate(new_borrow)
+
+        except AppException:
+            raise
+        except Exception:
+            raise AppException(
+                "Something went wrong while borrowing book",
+                status_code=500,
+            )
+
+    async def return_book(self, borrow_id: UUID) -> BorrowRecordResponse:
+        try:
+            borrow_record = self.get_borrow_by_id(borrow_id)
+            if not borrow_record:
+                raise AppException("Borrow record not found", status_code=404)
+
+            if borrow_record.status == "returned":
+                raise AppException("Book already returned", status_code=400)
+
+            book = self.get_book_for_update(borrow_record.book_id)
+            if not book:
+                raise AppException("Book not found", status_code=404)
+
+            updated = self.return_borrow(borrow_record, book)
+
+            await log_action(
+                action="RETURN",
+                entity_type="BOOK",
+                entity_id=book.id,
+                member_id=borrow_record.member_id,
+                details={"borrow_id": borrow_record.id},
+            )
+            notification_repo = NotificationRepository()
+            await notification_repo.create_notification(
+                member_id=borrow_record.member_id,
+                notification_type="RETURN",
+                title="Book Returned",
+                message=f"You returned '{book.title}'",
+                metadata={"book_id": book.id},
+            )
+
+            return BorrowRecordResponse.model_validate(updated)
+
+        except AppException:
+            raise
+        except Exception:
+            raise AppException(
+                "Something went wrong while returning book",
+                status_code=500,
+            )
+
+    def get_overdue_books(self) -> List[BorrowRecordResponse]:
+        try:
+            now = datetime.now(timezone.utc)
+            overdue = self.get_overdue_books_service(now)
+            self.mark_books_overdue(overdue)
+            return [
+                BorrowRecordResponse.model_validate(record)
+                for record in overdue
+            ]
+
+        except Exception:
+            raise AppException(
+                "Something went wrong while fetching overdue books",
+                status_code=500,
+            )

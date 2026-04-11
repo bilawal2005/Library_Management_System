@@ -7,7 +7,6 @@ from pydantic import Field
 
 
 class Review(Document):
-
     book_id: UUID
     member_id: UUID
     rating: float = Field(..., ge=0, le=5)

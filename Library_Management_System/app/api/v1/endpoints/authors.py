@@ -1,27 +1,24 @@
-from uuid import UUID
-from http import HTTPStatus
 import logging
+from http import HTTPStatus
+from uuid import UUID
 
 from fastapi import Depends
 
 from app.constant import PaginationConfig
 from app.exception import AppException
+from app.repositories.author_repo import AuthorRepository
 from app.schemas.author import AuthorCreate, AuthorUpdate
 from app.schemas.response import Response
-from app.services.author_service import (
-    create_author_service,
-    delete_author_service,
-    get_author_service,
-    list_authors_service,
-    update_author_service,
-)
 
 logger = logging.getLogger(__name__)
 
 
-def list_authors(pagination: PaginationConfig = Depends()):
+def list_authors(
+    pagination: PaginationConfig = Depends(),
+    repo: AuthorRepository = Depends(),
+):
     try:
-        result = list_authors_service(pagination)
+        result = repo.list_authors(pagination)
 
         logger.info("Successfully fetched authors list")
 
@@ -39,7 +36,9 @@ def list_authors(pagination: PaginationConfig = Depends()):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while fetching authors: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while fetching authors: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch authors",
@@ -47,9 +46,9 @@ def list_authors(pagination: PaginationConfig = Depends()):
         )
 
 
-def get_author(author_id: UUID):
+def get_author(author_id: UUID, repo: AuthorRepository = Depends()):
     try:
-        result = get_author_service(author_id)
+        result = repo.get_author(author_id)
 
         logger.info(f"Successfully fetched author {author_id}")
 
@@ -67,7 +66,9 @@ def get_author(author_id: UUID):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error for author {author_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error for author {author_id}: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch author",
@@ -75,9 +76,11 @@ def get_author(author_id: UUID):
         )
 
 
-async def create_author(author: AuthorCreate):
+async def create_author(
+    author: AuthorCreate, repo: AuthorRepository = Depends()
+):
     try:
-        result = await create_author_service(author)
+        result = await repo.create_author(author)
 
         logger.info("Successfully created author")
 
@@ -95,7 +98,9 @@ async def create_author(author: AuthorCreate):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while creating author: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while creating author: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to create author",
@@ -103,9 +108,11 @@ async def create_author(author: AuthorCreate):
         )
 
 
-async def update_author(author_id: UUID, author: AuthorUpdate):
+async def update_author(
+    author_id: UUID, author: AuthorUpdate, repo: AuthorRepository = Depends()
+):
     try:
-        result = await update_author_service(author_id, author)
+        result = await repo.update_author_by_id(author_id, author)
 
         logger.info(f"Successfully updated author {author_id}")
 
@@ -115,7 +122,9 @@ async def update_author(author_id: UUID, author: AuthorUpdate):
         )
 
     except AppException as e:
-        logger.error(f"App error while updating author {author_id}: {e}", exc_info=True)
+        logger.error(
+            f"App error while updating author {author_id}: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -123,7 +132,10 @@ async def update_author(author_id: UUID, author: AuthorUpdate):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while updating author {author_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while updating author {author_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to update author",
@@ -131,9 +143,9 @@ async def update_author(author_id: UUID, author: AuthorUpdate):
         )
 
 
-async def delete_author(author_id: UUID):
+async def delete_author(author_id: UUID, repo: AuthorRepository = Depends()):
     try:
-        result = await delete_author_service(author_id)
+        result = await repo.delete_author_by_id(author_id)
 
         logger.info(f"Successfully deleted author {author_id}")
 
@@ -143,7 +155,9 @@ async def delete_author(author_id: UUID):
         )
 
     except AppException as e:
-        logger.error(f"App error while deleting author {author_id}: {e}", exc_info=True)
+        logger.error(
+            f"App error while deleting author {author_id}: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -151,7 +165,10 @@ async def delete_author(author_id: UUID):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while deleting author {author_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while deleting author {author_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to delete author",

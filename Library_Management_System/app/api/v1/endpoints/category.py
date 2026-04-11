@@ -1,25 +1,24 @@
-from uuid import UUID
-from http import HTTPStatus
 import logging
+from http import HTTPStatus
+from uuid import UUID
 
 from fastapi import Depends
 
 from app.constant import PaginationConfig
 from app.exception import AppException
-from app.schemas.response import Response
+from app.repositories.category_repo import CategoryRepository
 from app.schemas.category import CategoryCreate
-from app.services.category_service import (
-    create_category_service,
-    delete_category_service,
-    list_categories_service,
-)
+from app.schemas.response import Response
 
 logger = logging.getLogger(__name__)
 
 
-def list_categories(pagination: PaginationConfig = Depends()):
+def list_categories(
+    pagination: PaginationConfig = Depends(),
+    repo: CategoryRepository = Depends(),
+):
     try:
-        result = list_categories_service(pagination)
+        result = repo.list_categories(pagination)
 
         logger.info("Successfully fetched categories list")
 
@@ -37,7 +36,9 @@ def list_categories(pagination: PaginationConfig = Depends()):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while listing categories: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while listing categories: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch categories",
@@ -45,9 +46,11 @@ def list_categories(pagination: PaginationConfig = Depends()):
         )
 
 
-async def create_category(category: CategoryCreate):
+async def create_category(
+    category: CategoryCreate, repo: CategoryRepository = Depends()
+):
     try:
-        result = await create_category_service(category)
+        result = await repo.create_category(category)
 
         logger.info("Successfully created category")
 
@@ -65,7 +68,9 @@ async def create_category(category: CategoryCreate):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while creating category: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while creating category: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to create category",
@@ -73,9 +78,11 @@ async def create_category(category: CategoryCreate):
         )
 
 
-async def delete_category(category_id: UUID):
+async def delete_category(
+    category_id: UUID, repo: CategoryRepository = Depends()
+):
     try:
-        result = await delete_category_service(category_id)
+        result = await repo.delete_category_by_id(category_id)
 
         logger.info(f"Successfully deleted category {category_id}")
 
@@ -85,7 +92,10 @@ async def delete_category(category_id: UUID):
         )
 
     except AppException as e:
-        logger.error(f"App error while deleting category {category_id}: {e}", exc_info=True)
+        logger.error(
+            f"App error while deleting category {category_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -93,7 +103,10 @@ async def delete_category(category_id: UUID):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while deleting category {category_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while deleting category {category_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to delete category",

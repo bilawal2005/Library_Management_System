@@ -1,26 +1,24 @@
-from uuid import UUID
-from http import HTTPStatus
 import logging
+from http import HTTPStatus
+from uuid import UUID
 
 from fastapi import Depends
 
 from app.constant import PaginationConfig
 from app.exception import AppException
-from app.schemas.response import Response
+from app.repositories.borrow_repo import BorrowRepository
 from app.schemas.borrow_record import BorrowRecordCreate
-from app.services.borrow_service import (
-    borrow_book_service,
-    get_overdue_books_service,
-    list_borrow_records_service,
-    return_book_service,
-)
+from app.schemas.response import Response
 
 logger = logging.getLogger(__name__)
 
 
-def list_borrow_records(pagination: PaginationConfig = Depends()):
+def list_borrow_records(
+    pagination: PaginationConfig = Depends(),
+    repo: BorrowRepository = Depends(),
+):
     try:
-        result = list_borrow_records_service(pagination)
+        result = repo.list_borrow_records(pagination)
 
         logger.info("Successfully fetched borrow records")
 
@@ -30,7 +28,9 @@ def list_borrow_records(pagination: PaginationConfig = Depends()):
         )
 
     except AppException as e:
-        logger.error(f"App error while fetching borrow records: {e}", exc_info=True)
+        logger.error(
+            f"App error while fetching borrow records: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -38,7 +38,10 @@ def list_borrow_records(pagination: PaginationConfig = Depends()):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while fetching borrow records: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while fetching borrow records: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch borrow records",
@@ -46,9 +49,11 @@ def list_borrow_records(pagination: PaginationConfig = Depends()):
         )
 
 
-async def borrow_book(borrow: BorrowRecordCreate):
+async def borrow_book(
+    borrow: BorrowRecordCreate, repo: BorrowRepository = Depends()
+):
     try:
-        result = await borrow_book_service(borrow)
+        result = await repo.borrow_book(borrow)
 
         logger.info("Successfully borrowed book")
 
@@ -66,7 +71,9 @@ async def borrow_book(borrow: BorrowRecordCreate):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while borrowing book: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while borrowing book: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to borrow book",
@@ -74,9 +81,9 @@ async def borrow_book(borrow: BorrowRecordCreate):
         )
 
 
-async def return_book(borrow_id: UUID):
+async def return_book(borrow_id: UUID, repo: BorrowRepository = Depends()):
     try:
-        result = await return_book_service(borrow_id)
+        result = await repo.return_book(borrow_id)
 
         logger.info(f"Successfully returned book for borrow_id {borrow_id}")
 
@@ -86,7 +93,9 @@ async def return_book(borrow_id: UUID):
         )
 
     except AppException as e:
-        logger.error(f"App error while returning book {borrow_id}: {e}", exc_info=True)
+        logger.error(
+            f"App error while returning book {borrow_id}: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -94,7 +103,10 @@ async def return_book(borrow_id: UUID):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while returning book {borrow_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while returning book {borrow_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to return book",
@@ -102,9 +114,9 @@ async def return_book(borrow_id: UUID):
         )
 
 
-def get_overdue_books():
+def get_overdue_books(repo: BorrowRepository = Depends()):
     try:
-        result = get_overdue_books_service()
+        result = repo.get_overdue_books()
 
         logger.info("Successfully fetched overdue books")
 
@@ -114,7 +126,9 @@ def get_overdue_books():
         )
 
     except AppException as e:
-        logger.error(f"App error while fetching overdue books: {e}", exc_info=True)
+        logger.error(
+            f"App error while fetching overdue books: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -122,7 +136,10 @@ def get_overdue_books():
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while fetching overdue books: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while fetching overdue books: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch overdue books",

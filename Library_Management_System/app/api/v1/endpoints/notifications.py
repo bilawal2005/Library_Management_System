@@ -1,19 +1,14 @@
+import logging
 from http import HTTPStatus
 from uuid import UUID
-import logging
 
 from beanie import PydanticObjectId
 from fastapi import Depends
 
 from app.constant import PaginationConfig
 from app.exception import AppException
+from app.repositories.notification_repo import NotificationRepository
 from app.schemas.response import Response
-from app.services.notification_service import (
-    delete_notification_helper,
-    get_member_notifications_helper,
-    mark_all_notifications_as_read_helper,
-    mark_notification_as_read_helper,
-)
 
 logger = logging.getLogger(__name__)
 
@@ -21,13 +16,16 @@ logger = logging.getLogger(__name__)
 async def get_member_notifications(
     member_id: UUID,
     pagination: PaginationConfig = Depends(),
+    repo: NotificationRepository = Depends(),
 ):
     try:
-        result = await get_member_notifications_helper(
+        result = await repo.get_member_notifications(
             member_id, pagination.skip, pagination.limit
         )
 
-        logger.info(f"Successfully fetched notifications for member {member_id}")
+        logger.info(
+            f"Successfully fetched notifications for member {member_id}"
+        )
 
         return Response.build_success_response(
             data=result,
@@ -35,7 +33,9 @@ async def get_member_notifications(
         )
 
     except AppException as e:
-        logger.error(f"App error while fetching notifications: {e}", exc_info=True)
+        logger.error(
+            f"App error while fetching notifications: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -43,7 +43,10 @@ async def get_member_notifications(
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while fetching notifications: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while fetching notifications: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch notifications",
@@ -51,9 +54,11 @@ async def get_member_notifications(
         )
 
 
-async def mark_notification_as_read(notification_id: PydanticObjectId):
+async def mark_notification_as_read(
+    notification_id: PydanticObjectId, repo: NotificationRepository = Depends()
+):
     try:
-        result = await mark_notification_as_read_helper(notification_id)
+        result = await repo.mark_notification_as_read(notification_id)
 
         logger.info(f"Marked notification as read: {notification_id}")
 
@@ -63,7 +68,9 @@ async def mark_notification_as_read(notification_id: PydanticObjectId):
         )
 
     except AppException as e:
-        logger.error(f"App error while marking notification read: {e}", exc_info=True)
+        logger.error(
+            f"App error while marking notification read: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -71,7 +78,10 @@ async def mark_notification_as_read(notification_id: PydanticObjectId):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while marking notification read: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while marking notification read: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to update notification",
@@ -79,9 +89,11 @@ async def mark_notification_as_read(notification_id: PydanticObjectId):
         )
 
 
-async def mark_all_notifications_as_read(member_id: UUID):
+async def mark_all_notifications_as_read(
+    member_id: UUID, repo: NotificationRepository = Depends()
+):
     try:
-        result = await mark_all_notifications_as_read_helper(member_id)
+        result = await repo.mark_all_notifications_as_read(member_id)
 
         logger.info(f"Marked all notifications as read for member {member_id}")
 
@@ -91,7 +103,10 @@ async def mark_all_notifications_as_read(member_id: UUID):
         )
 
     except AppException as e:
-        logger.error(f"App error while marking all notifications read: {e}", exc_info=True)
+        logger.error(
+            f"App error while marking all notifications read: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -99,7 +114,10 @@ async def mark_all_notifications_as_read(member_id: UUID):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while marking all notifications read: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while marking all notifications read: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to update notifications",
@@ -107,9 +125,11 @@ async def mark_all_notifications_as_read(member_id: UUID):
         )
 
 
-async def delete_notification(notification_id: PydanticObjectId):
+async def delete_notification(
+    notification_id: PydanticObjectId, repo: NotificationRepository = Depends()
+):
     try:
-        await delete_notification_helper(notification_id)
+        await repo.delete_notification(notification_id)
 
         logger.info(f"Deleted notification {notification_id}")
 
@@ -119,7 +139,9 @@ async def delete_notification(notification_id: PydanticObjectId):
         )
 
     except AppException as e:
-        logger.error(f"App error while deleting notification: {e}", exc_info=True)
+        logger.error(
+            f"App error while deleting notification: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -127,7 +149,9 @@ async def delete_notification(notification_id: PydanticObjectId):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while deleting notification: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while deleting notification: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to delete notification",

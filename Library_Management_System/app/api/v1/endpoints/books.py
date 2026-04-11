@@ -1,32 +1,27 @@
-from uuid import UUID
-from http import HTTPStatus
 import logging
+from http import HTTPStatus
+from uuid import UUID
 
 from fastapi import Depends
 
 from app.exception import AppException
-from app.schemas.response import Response
+from app.repositories.book_repo import BookRepository
 from app.schemas.book import (
     BookCreate,
     BookUpdate,
     ListBooksRequest,
     SearchBooksRequest,
 )
-from app.services.book_service import (
-    create_book_service,
-    delete_book_service,
-    get_book_service,
-    list_books_service,
-    search_books_service,
-    update_book_service,
-)
+from app.schemas.response import Response
 
 logger = logging.getLogger(__name__)
 
 
-def search_books(request: SearchBooksRequest = Depends()):
+def search_books(
+    request: SearchBooksRequest = Depends(), repo: BookRepository = Depends()
+):
     try:
-        result = search_books_service(request)
+        result = repo.search_books(request)
 
         logger.info("Successfully searched books")
 
@@ -44,7 +39,9 @@ def search_books(request: SearchBooksRequest = Depends()):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while searching books: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while searching books: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to search books",
@@ -52,9 +49,11 @@ def search_books(request: SearchBooksRequest = Depends()):
         )
 
 
-def list_books(request: ListBooksRequest = Depends()):
+def list_books(
+    request: ListBooksRequest = Depends(), repo: BookRepository = Depends()
+):
     try:
-        result = list_books_service(request)
+        result = repo.list_books(request)
 
         logger.info("Successfully fetched books list")
 
@@ -72,7 +71,9 @@ def list_books(request: ListBooksRequest = Depends()):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while listing books: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while listing books: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch books",
@@ -80,9 +81,9 @@ def list_books(request: ListBooksRequest = Depends()):
         )
 
 
-def get_book(book_id: UUID):
+def get_book(book_id: UUID, repo: BookRepository = Depends()):
     try:
-        result = get_book_service(book_id)
+        result = repo.get_book(book_id)
 
         logger.info(f"Successfully fetched book {book_id}")
 
@@ -100,7 +101,9 @@ def get_book(book_id: UUID):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error for book {book_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error for book {book_id}: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch book",
@@ -108,9 +111,9 @@ def get_book(book_id: UUID):
         )
 
 
-async def create_book(book: BookCreate):
+async def create_book(book: BookCreate, repo: BookRepository = Depends()):
     try:
-        result = await create_book_service(book)
+        result = await repo.create_book(book)
 
         logger.info("Successfully created book")
 
@@ -128,7 +131,9 @@ async def create_book(book: BookCreate):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while creating book: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while creating book: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to create book",
@@ -136,9 +141,11 @@ async def create_book(book: BookCreate):
         )
 
 
-async def update_book(book_id: UUID, book: BookUpdate):
+async def update_book(
+    book_id: UUID, book: BookUpdate, repo: BookRepository = Depends()
+):
     try:
-        result = await update_book_service(book_id, book)
+        result = await repo.update_book_by_id(book_id, book)
 
         logger.info(f"Successfully updated book {book_id}")
 
@@ -148,7 +155,9 @@ async def update_book(book_id: UUID, book: BookUpdate):
         )
 
     except AppException as e:
-        logger.error(f"App error while updating book {book_id}: {e}", exc_info=True)
+        logger.error(
+            f"App error while updating book {book_id}: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -156,7 +165,10 @@ async def update_book(book_id: UUID, book: BookUpdate):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while updating book {book_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while updating book {book_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to update book",
@@ -164,9 +176,9 @@ async def update_book(book_id: UUID, book: BookUpdate):
         )
 
 
-async def delete_book(book_id: UUID):
+async def delete_book(book_id: UUID, repo: BookRepository = Depends()):
     try:
-        result = await delete_book_service(book_id)
+        result = await repo.delete_book_by_id(book_id)
 
         logger.info(f"Successfully deleted book {book_id}")
 
@@ -176,7 +188,9 @@ async def delete_book(book_id: UUID):
         )
 
     except AppException as e:
-        logger.error(f"App error while deleting book {book_id}: {e}", exc_info=True)
+        logger.error(
+            f"App error while deleting book {book_id}: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -184,7 +198,10 @@ async def delete_book(book_id: UUID):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while deleting book {book_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while deleting book {book_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to delete book",

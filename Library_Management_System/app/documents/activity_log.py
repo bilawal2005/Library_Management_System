@@ -7,7 +7,6 @@ from pydantic import Field
 
 
 class ActivityLog(Document):
-
     action: str
     entity_type: str
     entity_id: UUID

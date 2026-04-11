@@ -17,7 +17,7 @@ class PaginationConfig:
         ),
         limit: int = Query(
             DEFAULT_SKIP,
-            ge=0,
+            ge=1,
             le=MAX_LIMIT,
             description="Maximum number of items to return",
         ),

@@ -1,29 +1,24 @@
+import logging
 from http import HTTPStatus
 from uuid import UUID
-import logging
 
 from fastapi import Depends
 
 from app.constant import PaginationConfig
 from app.exception import AppException
-from app.schemas.response import Response
+from app.repositories.member_repo import MemberRepository
 from app.schemas.member import MemberCreate, MemberUpdate
-from app.services.member_service import (
-    deactivate_member_service,
-    get_member_service,
-    list_members_service,
-    register_member_service,
-    update_member_service,
-)
+from app.schemas.response import Response
 
 logger = logging.getLogger(__name__)
 
 
 def list_members(
     pagination: PaginationConfig = Depends(),
+    repo: MemberRepository = Depends(),
 ):
     try:
-        result = list_members_service(pagination)
+        result = repo.list_members(pagination)
 
         logger.info("Successfully fetched members list")
 
@@ -41,7 +36,9 @@ def list_members(
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while listing members: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while listing members: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch members",
@@ -49,9 +46,9 @@ def list_members(
         )
 
 
-def get_member(member_id: UUID):
+def get_member(member_id: UUID, repo: MemberRepository = Depends()):
     try:
-        result = get_member_service(member_id)
+        result = repo.get_member(member_id)
 
         logger.info(f"Successfully fetched member {member_id}")
 
@@ -61,7 +58,9 @@ def get_member(member_id: UUID):
         )
 
     except AppException as e:
-        logger.error(f"App error while fetching member {member_id}: {e}", exc_info=True)
+        logger.error(
+            f"App error while fetching member {member_id}: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -69,7 +68,10 @@ def get_member(member_id: UUID):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while fetching member {member_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while fetching member {member_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch member",
@@ -77,9 +79,11 @@ def get_member(member_id: UUID):
         )
 
 
-async def register_member(member: MemberCreate):
+async def register_member(
+    member: MemberCreate, repo: MemberRepository = Depends()
+):
     try:
-        result = await register_member_service(member)
+        result = await repo.register_member(member)
 
         logger.info("Successfully registered member")
 
@@ -97,7 +101,9 @@ async def register_member(member: MemberCreate):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while registering member: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while registering member: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors="Failed to register member",
@@ -106,11 +112,10 @@ async def register_member(member: MemberCreate):
 
 
 async def update_member(
-    member_id: UUID,
-    member: MemberUpdate,
+    member_id: UUID, member: MemberUpdate, repo: MemberRepository = Depends()
 ):
     try:
-        result = await update_member_service(member_id, member)
+        result = await repo.update_member_by_id(member_id, member)
 
         logger.info(f"Successfully updated member {member_id}")
 
@@ -120,7 +125,9 @@ async def update_member(
         )
 
     except AppException as e:
-        logger.error(f"App error while updating member {member_id}: {e}", exc_info=True)
+        logger.error(
+            f"App error while updating member {member_id}: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -128,7 +135,10 @@ async def update_member(
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while updating member {member_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while updating member {member_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to update member",
@@ -136,9 +146,11 @@ async def update_member(
         )
 
 
-async def deactivate_member(member_id: UUID):
+async def deactivate_member(
+    member_id: UUID, repo: MemberRepository = Depends()
+):
     try:
-        result = await deactivate_member_service(member_id)
+        result = await repo.deactivate_member_by_id(member_id)
 
         logger.info(f"Successfully deactivated member {member_id}")
 
@@ -148,7 +160,10 @@ async def deactivate_member(member_id: UUID):
         )
 
     except AppException as e:
-        logger.error(f"App error while deactivating member {member_id}: {e}", exc_info=True)
+        logger.error(
+            f"App error while deactivating member {member_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -156,7 +171,10 @@ async def deactivate_member(member_id: UUID):
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while deactivating member {member_id}: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while deactivating member {member_id}: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to deactivate member",

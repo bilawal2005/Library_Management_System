@@ -1,29 +1,26 @@
-from http import HTTPStatus
 import logging
+from http import HTTPStatus
 
 from fastapi import Depends
 
 from app.exception import AppException
-from app.schemas.response import Response
+from app.repositories.activitylog_repo import ActivityLogRepository
 from app.schemas.activitylog import (
     ActivityLogRequest,
     BookActivityLogRequest,
     MemberActivityLogRequest,
 )
-from app.services.activitylog_service import (
-    get_activity_logs_service,
-    get_book_activity_logs_service,
-    get_member_activity_logs_service,
-)
+from app.schemas.response import Response
 
 logger = logging.getLogger(__name__)
 
 
 async def get_activity_logs(
     request: ActivityLogRequest = Depends(),
+    repo: ActivityLogRepository = Depends(),
 ):
     try:
-        result = await get_activity_logs_service(request)
+        result = await repo.get_activity_logs(request)
 
         logger.info("Successfully fetched activity logs")
 
@@ -33,7 +30,9 @@ async def get_activity_logs(
         )
 
     except AppException as e:
-        logger.error(f"App error while fetching activity logs: {e}", exc_info=True)
+        logger.error(
+            f"App error while fetching activity logs: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -41,7 +40,10 @@ async def get_activity_logs(
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while fetching activity logs: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while fetching activity logs: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch activity logs",
@@ -51,9 +53,10 @@ async def get_activity_logs(
 
 async def get_member_activity_logs(
     request: MemberActivityLogRequest = Depends(),
+    repo: ActivityLogRepository = Depends(),
 ):
     try:
-        result = await get_member_activity_logs_service(request)
+        result = await repo.get_member_activity_logs(request)
 
         logger.info("Successfully fetched member activity logs")
 
@@ -63,7 +66,10 @@ async def get_member_activity_logs(
         )
 
     except AppException as e:
-        logger.error(f"App error while fetching member activity logs: {e}", exc_info=True)
+        logger.error(
+            f"App error while fetching member activity logs: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -71,7 +77,10 @@ async def get_member_activity_logs(
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while fetching member activity logs: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while fetching member activity logs: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch member activity logs",
@@ -81,9 +90,10 @@ async def get_member_activity_logs(
 
 async def get_book_activity_logs(
     request: BookActivityLogRequest = Depends(),
+    repo: ActivityLogRepository = Depends(),
 ):
     try:
-        result = await get_book_activity_logs_service(request)
+        result = await repo.get_book_activity_logs(request)
 
         logger.info("Successfully fetched book activity logs")
 
@@ -93,7 +103,9 @@ async def get_book_activity_logs(
         )
 
     except AppException as e:
-        logger.error(f"App error while fetching book activity logs: {e}", exc_info=True)
+        logger.error(
+            f"App error while fetching book activity logs: {e}", exc_info=True
+        )
 
         return Response.build_error_response(
             errors=e.message,
@@ -101,7 +113,10 @@ async def get_book_activity_logs(
         )
 
     except Exception as e:
-        logger.error(f"Unexpected error while fetching book activity logs: {e}", exc_info=True)
+        logger.error(
+            f"Unexpected error while fetching book activity logs: {e}",
+            exc_info=True,
+        )
 
         return Response.build_error_response(
             errors="Failed to fetch book activity logs",

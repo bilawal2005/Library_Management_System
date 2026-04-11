@@ -53,9 +53,7 @@ from app.api.v1.endpoints.reviews import (
     get_reviews_for_book,
     update_review,
 )
-
 from app.constant import SERVICE_BASE_PATH
-
 from app.schemas.activitylog import ActivityLogResponse
 from app.schemas.author import AuthorResponse
 from app.schemas.book import BookResponse
