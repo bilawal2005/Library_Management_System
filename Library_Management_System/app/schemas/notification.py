@@ -1,3 +1,5 @@
+"""Notification schemas."""
+
 from datetime import datetime
 from typing import Dict, Optional
 from uuid import UUID
@@ -7,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class NotificationCreate(BaseModel):
+    """Notification creation schema."""
+
     member_id: UUID
     notification_type: str
     title: str
@@ -16,6 +20,8 @@ class NotificationCreate(BaseModel):
 
 
 class NotificationResponse(BaseModel):
+    """Notification response schema."""
+
     id: PydanticObjectId
     member_id: UUID
     notification_type: str

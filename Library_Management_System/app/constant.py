@@ -1,3 +1,5 @@
+"""Application constants and configuration."""
+
 from fastapi import Query
 
 DEFAULT_SKIP = 0
@@ -7,6 +9,8 @@ SERVICE_BASE_PATH = "/api/v1"
 
 
 class PaginationConfig:
+    """Configuration for pagination parameters."""
+
     def __init__(
         self,
         skip: int = Query(

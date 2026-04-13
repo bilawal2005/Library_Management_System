@@ -1,3 +1,5 @@
+"""Book API endpoints for managing library books."""
+
 import logging
 from http import HTTPStatus
 from uuid import UUID
@@ -20,6 +22,7 @@ logger = logging.getLogger(__name__)
 def search_books(
     request: SearchBooksRequest = Depends(), repo: BookRepository = Depends()
 ):
+    """Search for books based on various criteria."""
     try:
         result = repo.search_books(request)
 
@@ -52,6 +55,7 @@ def search_books(
 def list_books(
     request: ListBooksRequest = Depends(), repo: BookRepository = Depends()
 ):
+    """Retrieve a paginated list of books with optional filtering."""
     try:
         result = repo.list_books(request)
 
@@ -82,6 +86,7 @@ def list_books(
 
 
 def get_book(book_id: UUID, repo: BookRepository = Depends()):
+    """Retrieve a specific book by ID."""
     try:
         result = repo.get_book(book_id)
 
@@ -112,6 +117,7 @@ def get_book(book_id: UUID, repo: BookRepository = Depends()):
 
 
 async def create_book(book: BookCreate, repo: BookRepository = Depends()):
+    """Create a new book record."""
     try:
         result = await repo.create_book(book)
 
@@ -144,6 +150,7 @@ async def create_book(book: BookCreate, repo: BookRepository = Depends()):
 async def update_book(
     book_id: UUID, book: BookUpdate, repo: BookRepository = Depends()
 ):
+    """Update an existing book record."""
     try:
         result = await repo.update_book_by_id(book_id, book)
 
@@ -177,6 +184,7 @@ async def update_book(
 
 
 async def delete_book(book_id: UUID, repo: BookRepository = Depends()):
+    """Delete a book record by ID."""
     try:
         result = await repo.delete_book_by_id(book_id)
 

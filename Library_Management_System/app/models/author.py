@@ -1,3 +1,5 @@
+"""Author model."""
+
 import uuid
 
 from sqlalchemy import Column, DateTime, String, Text
@@ -9,6 +11,8 @@ from app.database import Base
 
 
 class Author(Base):
+    """Author database model."""
+
     __tablename__ = "authors"
 
     id = Column(

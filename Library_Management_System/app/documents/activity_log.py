@@ -1,3 +1,5 @@
+"""Activity log document model."""
+
 from datetime import datetime, timezone
 from typing import Dict, Optional
 from uuid import UUID
@@ -7,6 +9,8 @@ from pydantic import Field
 
 
 class ActivityLog(Document):
+    """Activity log document for tracking user actions."""
+
     action: str
     entity_type: str
     entity_id: UUID
@@ -18,6 +22,7 @@ class ActivityLog(Document):
     )
 
     class Settings:
+        """Beanie settings for ActivityLog collection."""
         name = "activity_logs"
         indexes = [
             "action",

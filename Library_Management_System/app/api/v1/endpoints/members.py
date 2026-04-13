@@ -1,3 +1,5 @@
+"""Member API endpoints for managing library members."""
+
 import logging
 from http import HTTPStatus
 from uuid import UUID
@@ -17,6 +19,7 @@ def list_members(
     pagination: PaginationConfig = Depends(),
     repo: MemberRepository = Depends(),
 ):
+    """Retrieve a paginated list of library members."""
     try:
         result = repo.list_members(pagination)
 
@@ -47,6 +50,7 @@ def list_members(
 
 
 def get_member(member_id: UUID, repo: MemberRepository = Depends()):
+    """Retrieve a specific member by ID."""
     try:
         result = repo.get_member(member_id)
 
@@ -82,6 +86,7 @@ def get_member(member_id: UUID, repo: MemberRepository = Depends()):
 async def register_member(
     member: MemberCreate, repo: MemberRepository = Depends()
 ):
+    """Register a new library member."""
     try:
         result = await repo.register_member(member)
 
@@ -114,6 +119,7 @@ async def register_member(
 async def update_member(
     member_id: UUID, member: MemberUpdate, repo: MemberRepository = Depends()
 ):
+    """Update an existing member's information."""
     try:
         result = await repo.update_member_by_id(member_id, member)
 
@@ -149,6 +155,7 @@ async def update_member(
 async def deactivate_member(
     member_id: UUID, repo: MemberRepository = Depends()
 ):
+    """Deactivate a library member account."""
     try:
         result = await repo.deactivate_member_by_id(member_id)
 

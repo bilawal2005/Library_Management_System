@@ -1,3 +1,5 @@
+"""Borrow record model."""
+
 import uuid
 
 from sqlalchemy import Column, DateTime, Enum, ForeignKey
@@ -8,6 +10,8 @@ from app.database import Base
 
 
 class BorrowRecord(Base):
+    """Borrow record database model."""
+
     __tablename__ = "borrow_records"
 
     id = Column(

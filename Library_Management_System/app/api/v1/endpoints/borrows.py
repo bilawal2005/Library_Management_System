@@ -1,3 +1,5 @@
+"""Borrow API endpoints for managing book borrowing operations."""
+
 import logging
 from http import HTTPStatus
 from uuid import UUID
@@ -17,6 +19,7 @@ def list_borrow_records(
     pagination: PaginationConfig = Depends(),
     repo: BorrowRepository = Depends(),
 ):
+    """Retrieve a paginated list of borrow records."""
     try:
         result = repo.list_borrow_records(pagination)
 
@@ -52,6 +55,7 @@ def list_borrow_records(
 async def borrow_book(
     borrow: BorrowRecordCreate, repo: BorrowRepository = Depends()
 ):
+    """Create a new book borrowing record."""
     try:
         result = await repo.borrow_book(borrow)
 
@@ -82,6 +86,7 @@ async def borrow_book(
 
 
 async def return_book(borrow_id: UUID, repo: BorrowRepository = Depends()):
+    """Return a borrowed book by borrow record ID."""
     try:
         result = await repo.return_book(borrow_id)
 
@@ -115,6 +120,7 @@ async def return_book(borrow_id: UUID, repo: BorrowRepository = Depends()):
 
 
 def get_overdue_books(repo: BorrowRepository = Depends()):
+    """Retrieve a list of overdue borrowed books."""
     try:
         result = repo.get_overdue_books()
 

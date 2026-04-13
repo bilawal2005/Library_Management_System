@@ -1,3 +1,5 @@
+"""Activity log repository."""
+
 from typing import List
 
 from app.documents.activity_log import ActivityLog
@@ -11,9 +13,12 @@ from app.schemas.activitylog import (
 
 
 class ActivityLogRepository:
+    """Repository for activity log operations."""
+
     async def get_activity_logs(
         self, request: ActivityLogRequest
     ) -> List[ActivityLogResponse]:
+        """Get activity logs based on filters."""
         try:
             conditions = []
 
@@ -54,6 +59,7 @@ class ActivityLogRepository:
     async def get_member_activity_logs(
         self, request: MemberActivityLogRequest
     ) -> List[ActivityLog]:
+        """Get activity logs for a specific member."""
         try:
             logs = await (
                 ActivityLog.find(ActivityLog.member_id == request.member_id)
@@ -72,6 +78,7 @@ class ActivityLogRepository:
     async def get_book_activity_logs(
         self, request: BookActivityLogRequest
     ) -> List[ActivityLog]:
+        """Get activity logs for a specific book."""
         try:
             logs = await (
                 ActivityLog.find(

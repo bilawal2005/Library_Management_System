@@ -1,3 +1,5 @@
+"""API v1 router configuration for the library management system."""
+
 from typing import List
 
 from fastapi import APIRouter
@@ -65,6 +67,7 @@ from app.schemas.review import ReviewResponse, ReviewStatsResponse
 
 
 def get_main_router() -> APIRouter:
+    """Create and configure the main API v1 router with all endpoints."""
     router = APIRouter(prefix=SERVICE_BASE_PATH)
 
     router.add_api_route(

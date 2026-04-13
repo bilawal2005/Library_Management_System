@@ -1,3 +1,5 @@
+"""Book model."""
+
 import uuid
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, text
@@ -9,6 +11,8 @@ from app.database import Base
 
 
 class Book(Base):
+    """Book database model."""
+
     __tablename__ = "books"
 
     id = Column(

@@ -1,3 +1,5 @@
+"""Member repository module."""
+
 from typing import List, Optional
 from uuid import UUID
 
@@ -14,25 +16,33 @@ from app.utils.logger import log_action
 
 
 class MemberRepository:
+    """Repository for managing member database operations."""
+
     def __init__(
-            self, db: Session = Depends(get_db),
-            notification_repo: NotificationRepository = Depends()
-        ):
+        self,
+        db: Session = Depends(get_db),
+        notification_repo: NotificationRepository = Depends(),
+    ):
+        """Initialize the MemberRepository with database session and notification repository."""
         self.db = db
         self.notification_repo = notification_repo
 
     def get_members(self, skip: int, limit: int) -> List[Member]:
+        """Retrieve a paginated list of members."""
         return self.db.query(Member).offset(skip).limit(limit).all()
 
     def get_member_by_id(self, member_id: UUID) -> Optional[Member]:
+        """Retrieve a member by ID."""
         return self.db.query(Member).filter(Member.id == member_id).first()
 
     def get_member_by_email(self, email: str) -> Optional[Member]:
+        """Retrieve a member by email address."""
         return self.db.query(Member).filter(Member.email == email).first()
 
     def get_member_with_borrow_history(
         self, member_id: UUID
     ) -> Optional[Member]:
+        """Retrieve a member with their complete borrow history."""
         return (
             self.db.query(Member)
             .options(selectinload(Member.borrow_history))
@@ -41,18 +51,21 @@ class MemberRepository:
         )
 
     def create(self, data: dict) -> Member:
+        """Create a new member in the database."""
         member = Member(**data, is_active=True)
         self.db.add(member)
         self.db.flush()
         return member
 
     def update(self, member: Member, data: dict) -> Member:
+        """Update an existing member with new data."""
         for key, value in data.items():
             setattr(member, key, value)
         self.db.flush()
         return member
 
     def deactivate(self, member: Member) -> Member:
+        """Deactivate a member account."""
         member.is_active = False
         self.db.flush()
         return member
@@ -60,6 +73,7 @@ class MemberRepository:
     def list_members(
         self, pagination: PaginationConfig
     ) -> List[MemberResponse]:
+        """Retrieve a paginated list of members with validation."""
         try:
             members = self.get_members(
                 skip=pagination.skip, limit=pagination.limit
@@ -74,6 +88,7 @@ class MemberRepository:
             )
 
     def get_member(self, member_id: UUID) -> MemberResponse:
+        """Retrieve a member by ID with validation and borrow history."""
         try:
             member = self.get_member_with_borrow_history(member_id)
             if not member:
@@ -89,6 +104,7 @@ class MemberRepository:
             )
 
     async def register_member(self, member) -> MemberResponse:
+        """Register a new member with email validation and logging."""
         try:
             existing = self.get_member_by_email(member.email)
             if existing:
@@ -117,6 +133,7 @@ class MemberRepository:
     async def update_member_by_id(
         self, member_id: UUID, member_data
     ) -> MemberResponse:
+        """Update a member by ID with validation and notifications."""
         try:
             db_member = self.get_member_by_id(member_id)
             if not db_member:
@@ -146,6 +163,7 @@ class MemberRepository:
             )
 
     async def deactivate_member_by_id(self, member_id: UUID) -> dict:
+        """Deactivate a member by ID with notifications."""
         try:
             db_member = self.get_member_by_id(member_id)
             if not db_member:

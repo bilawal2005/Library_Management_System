@@ -1,3 +1,5 @@
+"""Review repository module."""
+
 from statistics import mean
 from typing import List
 from uuid import UUID
@@ -10,9 +12,12 @@ from app.schemas.review import ReviewCreate, ReviewResponse, ReviewUpdate
 
 
 class ReviewRepository:
+    """Repository for managing review database operations."""
+
     async def get_reviews_for_book(
         self, book_id: UUID, skip: int, limit: int
     ) -> List[ReviewResponse]:
+        """Retrieve a paginated list of reviews for a specific book."""
         reviews = (
             await Review.find(Review.book_id == book_id)
             .skip(skip)
@@ -22,6 +27,7 @@ class ReviewRepository:
         return [ReviewResponse.model_validate(review) for review in reviews]
 
     async def add_review(self, book_id: UUID, review: ReviewCreate) -> Review:
+        """Add a new review for a book."""
         try:
             review_obj = Review(
                 **review.model_dump(),
@@ -40,6 +46,7 @@ class ReviewRepository:
     async def update_review(
         self, review_id: PydanticObjectId, review: ReviewUpdate
     ) -> Review:
+        """Update an existing review with new data."""
         try:
             existing = await Review.get(review_id)
 
@@ -63,6 +70,7 @@ class ReviewRepository:
             )
 
     async def delete_review(self, review_id: PydanticObjectId) -> dict:
+        """Delete a review by ID with validation."""
         try:
             review = await Review.get(review_id)
 
@@ -82,6 +90,7 @@ class ReviewRepository:
             )
 
     async def get_review_stats(self, book_id: UUID) -> dict:
+        """Get review statistics for a book."""
         try:
             reviews = await Review.find(Review.book_id == book_id).to_list()
 

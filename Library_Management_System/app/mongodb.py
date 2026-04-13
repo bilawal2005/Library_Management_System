@@ -1,3 +1,5 @@
+"""MongoDB initialization and connection management."""
+
 from beanie import init_beanie
 from fastapi import FastAPI
 from motor.motor_asyncio import AsyncIOMotorClient

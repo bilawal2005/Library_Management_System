@@ -1,3 +1,5 @@
+"""Member schemas."""
+
 from datetime import datetime
 from typing import Optional
 from uuid import UUID
@@ -8,12 +10,16 @@ from app.schemas.borrow_record import BorrowRecordResponse
 
 
 class MemberCreate(BaseModel):
+    """Member creation schema."""
+
     name: str
     email: EmailStr
     phone: Optional[str] = None
 
 
 class MemberUpdate(BaseModel):
+    """Member update schema."""
+
     name: Optional[str] = None
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
@@ -21,6 +27,8 @@ class MemberUpdate(BaseModel):
 
 
 class MemberResponse(BaseModel):
+    """Member response schema."""
+
     id: UUID
     name: str
     email: EmailStr
@@ -32,4 +40,6 @@ class MemberResponse(BaseModel):
 
 
 class MemberDetailResponse(MemberResponse):
+    """Member detail response schema."""
+
     borrow_history: list[BorrowRecordResponse] = Field(default_factory=list)

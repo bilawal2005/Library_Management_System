@@ -1,4 +1,11 @@
 
+VENV = .venv/bin/activate
+PIP = .venv/bin/pip
+PYTHON = .venv/bin/python
+
+VENV:
+	python3 -m venv .venv
+
 up:
 	docker-compose up --build
 
@@ -19,11 +26,12 @@ env-init:
 	cp .env.example .env
 
 run:
-	uvicorn app.main:app --reload
+	${PYTHON} -m uvicorn app.main:app --reload
 
 install:
-	pip install --upgrade pip
-	pip install -e .[dev]
+
+	${PIP} install --upgrade pip
+	${PIP} install -e .[dev]
 	
 format:	
 	black .

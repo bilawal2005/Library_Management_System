@@ -1,3 +1,5 @@
+"""Category API endpoints for managing book categories."""
+
 import logging
 from http import HTTPStatus
 from uuid import UUID
@@ -17,6 +19,7 @@ def list_categories(
     pagination: PaginationConfig = Depends(),
     repo: CategoryRepository = Depends(),
 ):
+    """Retrieve a paginated list of book categories."""
     try:
         result = repo.list_categories(pagination)
 
@@ -49,6 +52,7 @@ def list_categories(
 async def create_category(
     category: CategoryCreate, repo: CategoryRepository = Depends()
 ):
+    """Create a new book category."""
     try:
         result = await repo.create_category(category)
 
@@ -81,6 +85,7 @@ async def create_category(
 async def delete_category(
     category_id: UUID, repo: CategoryRepository = Depends()
 ):
+    """Delete a book category by ID."""
     try:
         result = await repo.delete_category_by_id(category_id)
 

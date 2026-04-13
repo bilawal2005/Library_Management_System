@@ -1,3 +1,5 @@
+"""Main FastAPI application entry point."""
+
 import asyncio
 from contextlib import asynccontextmanager
 

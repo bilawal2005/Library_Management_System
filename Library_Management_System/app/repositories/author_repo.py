@@ -1,3 +1,5 @@
+"""Author repository module."""
+
 from typing import List, Optional
 from uuid import UUID
 
@@ -15,37 +17,47 @@ from app.utils.logger import log_action
 
 
 class AuthorRepository:
+    """Repository for managing author database operations."""
+
     def __init__(self, db: Session = Depends(get_db)):
+        """Initialize the AuthorRepository with a database session."""
         self.db = db
 
     def get_author_by_email(self, email: EmailStr) -> Optional[Author]:
+        """Retrieve an author by email address."""
         return self.db.query(Author).filter(Author.email == email).first()
 
     def create_author_service(self, data: dict) -> Author:
+        """Create a new author in the database."""
         author = Author(**data)
         self.db.add(author)
         self.db.flush()
         return author
 
     def get_authors(self, skip: int, limit: int) -> List[Author]:
+        """Retrieve a paginated list of authors."""
         return self.db.query(Author).offset(skip).limit(limit).all()
 
     def get_author_by_id(self, author_id: UUID) -> Optional[Author]:
+        """Retrieve an author by ID."""
         return self.db.query(Author).filter(Author.id == author_id).first()
 
     def update_author(self, author: Author, data: dict) -> Author:
+        """Update an existing author with new data."""
         for key, value in data.items():
             setattr(author, key, value)
         self.db.flush()
         return author
 
     def delete_author(self, author: Author):
+        """Delete an author from the database."""
         self.db.delete(author)
         self.db.flush()
 
     def list_authors(
         self, pagination: PaginationConfig
     ) -> List[AuthorResponse]:
+        """List all authors with pagination and error handling."""
         try:
             authors = self.get_authors(
                 skip=pagination.skip, limit=pagination.limit
@@ -61,6 +73,7 @@ class AuthorRepository:
             )
 
     def get_author(self, author_id: UUID) -> AuthorResponse:
+        """Get author by ID with error handling."""
         try:
             author = self.get_author_by_id(author_id)
             if not author:
@@ -74,6 +87,7 @@ class AuthorRepository:
             )
 
     async def create_author(self, author_data) -> AuthorResponse:
+        """Create a new author with duplicate email check and logging."""
         try:
             existing = self.get_author_by_email(author_data.email)
             if existing:
@@ -100,6 +114,7 @@ class AuthorRepository:
     async def update_author_by_id(
         self, author_id: UUID, data
     ) -> AuthorResponse:
+        """Update an author by ID with validation and logging."""
         try:
             author = self.get_author_by_id(author_id)
             if not author:
@@ -130,6 +145,7 @@ class AuthorRepository:
             )
 
     async def delete_author_by_id(self, author_id: UUID) -> dict:
+        """Delete an author by ID with validation and logging."""
         try:
             author = self.get_author_by_id(author_id)
             if not author:

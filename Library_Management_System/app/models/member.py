@@ -1,3 +1,5 @@
+"""Member model."""
+
 import uuid
 
 from sqlalchemy import Boolean, Column, DateTime, String, text
@@ -9,6 +11,8 @@ from app.database import Base
 
 
 class Member(Base):
+    """Member database model."""
+
     __tablename__ = "members"
 
     id = Column(

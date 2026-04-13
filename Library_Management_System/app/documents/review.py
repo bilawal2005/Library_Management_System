@@ -1,3 +1,5 @@
+"""Review document model."""
+
 from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID
@@ -7,6 +9,8 @@ from pydantic import Field
 
 
 class Review(Document):
+    """Review document for book reviews."""
+
     book_id: UUID
     member_id: UUID
     rating: float = Field(..., ge=0, le=5)
@@ -21,6 +25,7 @@ class Review(Document):
     )
 
     class Settings:
+        """Beanie settings for Review collection."""
         name = "reviews"
         indexes = [
             "book_id",

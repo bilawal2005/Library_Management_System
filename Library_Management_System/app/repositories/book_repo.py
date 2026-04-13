@@ -1,3 +1,5 @@
+"""Book repository module."""
+
 from typing import List, Optional
 from uuid import UUID
 
@@ -20,20 +22,27 @@ from app.utils.logger import log_action
 
 
 class BookRepository:
+    """Repository for managing book database operations."""
+
     def __init__(
-            self, db: Session = Depends(get_db),
-            notification_repo: NotificationRepository = Depends()
-        ):
+        self,
+        db: Session = Depends(get_db),
+        notification_repo: NotificationRepository = Depends(),
+    ):
+        """Initialize the BookRepository with a database session and notification repository."""
         self.db = db
         self.notification_repo = notification_repo
 
     def get_by_id(self, book_id: UUID) -> Optional[Book]:
+        """Retrieve a book by ID."""
         return self.db.query(Book).filter(Book.id == book_id).first()
 
     def get_by_isbn(self, isbn: str) -> Optional[Book]:
+        """Retrieve a book by ISBN."""
         return self.db.query(Book).filter(Book.isbn == isbn).first()
 
     def count_book_by_author_id(self, author_id: UUID) -> int:
+        """Count the number of books by a specific author."""
         return self.db.query(Book).filter(Book.author_id == author_id).count()
 
     def get_all(
@@ -43,6 +52,7 @@ class BookRepository:
         author_id: Optional[UUID] = None,
         category_id: Optional[UUID] = None,
     ) -> List[Book]:
+        """Retrieve a paginated list of books with optional filters."""
         query = self.db.query(Book)
 
         if author_id:
@@ -54,22 +64,26 @@ class BookRepository:
         return query.offset(skip).limit(limit).all()
 
     def create(self, data: dict) -> Book:
+        """Create a new book in the database."""
         book = Book(**data)
         self.db.add(book)
         self.db.flush()
         return book
 
     def update(self, book: Book, data: dict) -> Book:
+        """Update an existing book with new data."""
         for key, value in data.items():
             setattr(book, key, value)
         self.db.flush()
         return book
 
     def delete(self, book: Book):
+        """Delete a book from the database."""
         self.db.delete(book)
         self.db.flush()
 
     def list_books(self, request: ListBooksRequest) -> List[BookResponse]:
+        """List books with pagination and optional filters."""
         try:
             books = self.get_all(
                 skip=request.pagination.skip,
@@ -87,6 +101,7 @@ class BookRepository:
             )
 
     def get_book(self, book_id: UUID) -> BookResponse:
+        """Get book by ID with error handling."""
         try:
             book = self.get_by_id(book_id)
             if not book:
@@ -101,6 +116,7 @@ class BookRepository:
             )
 
     async def create_book(self, book: BookCreate) -> BookResponse:
+        """Create a new book with duplicate ISBN check, logging, and notification."""
         try:
             existing = self.get_by_isbn(book.isbn)
             if existing:
@@ -136,6 +152,7 @@ class BookRepository:
     async def update_book_by_id(
         self, book_id: UUID, book_data: BookUpdate
     ) -> BookResponse:
+        """Update book by ID with logging."""
         try:
             book = self.get_by_id(book_id)
             if not book:
@@ -168,6 +185,7 @@ class BookRepository:
             )
 
     async def delete_book_by_id(self, book_id: UUID) -> dict:
+        """Delete book by ID with logging."""
         try:
             book = self.get_by_id(book_id)
             if not book:
@@ -194,6 +212,7 @@ class BookRepository:
             )
 
     def search_books(self, request: SearchBooksRequest) -> List[BookResponse]:
+        """Search books by title, author name, or ISBN."""
         try:
             query = self.db.query(Book)
 

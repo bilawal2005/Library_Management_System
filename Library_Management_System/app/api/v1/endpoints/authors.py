@@ -1,3 +1,5 @@
+"""Author API endpoints for managing library authors."""
+
 import logging
 from http import HTTPStatus
 from uuid import UUID
@@ -17,6 +19,7 @@ def list_authors(
     pagination: PaginationConfig = Depends(),
     repo: AuthorRepository = Depends(),
 ):
+    """Retrieve a paginated list of authors."""
     try:
         result = repo.list_authors(pagination)
 
@@ -47,6 +50,7 @@ def list_authors(
 
 
 def get_author(author_id: UUID, repo: AuthorRepository = Depends()):
+    """Retrieve a specific author by ID."""
     try:
         result = repo.get_author(author_id)
 
@@ -79,6 +83,7 @@ def get_author(author_id: UUID, repo: AuthorRepository = Depends()):
 async def create_author(
     author: AuthorCreate, repo: AuthorRepository = Depends()
 ):
+    """Create a new author record."""
     try:
         result = await repo.create_author(author)
 
@@ -111,6 +116,7 @@ async def create_author(
 async def update_author(
     author_id: UUID, author: AuthorUpdate, repo: AuthorRepository = Depends()
 ):
+    """Update an existing author record."""
     try:
         result = await repo.update_author_by_id(author_id, author)
 
@@ -144,6 +150,7 @@ async def update_author(
 
 
 async def delete_author(author_id: UUID, repo: AuthorRepository = Depends()):
+    """Delete an author record by ID."""
     try:
         result = await repo.delete_author_by_id(author_id)
 

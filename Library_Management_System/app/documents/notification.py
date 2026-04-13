@@ -1,3 +1,5 @@
+"""Notification document model."""
+
 from datetime import datetime, timezone
 from typing import Dict, Optional
 from uuid import UUID
@@ -7,6 +9,8 @@ from pydantic import Field
 
 
 class Notification(Document):
+    """Notification document for user notifications."""
+
     member_id: UUID
     notification_type: str
     title: str
@@ -18,5 +22,6 @@ class Notification(Document):
     )
 
     class Settings:
+        """Beanie settings for Notification collection."""
         name = "notifications"
         indexes = ["member_id", "is_read", "created_at"]

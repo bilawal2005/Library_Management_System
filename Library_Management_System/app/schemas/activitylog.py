@@ -1,3 +1,5 @@
+"""Activity log schemas."""
+
 from datetime import datetime
 from typing import Dict, Optional
 from uuid import UUID
@@ -10,6 +12,8 @@ from app.constant import PaginationConfig
 
 
 class ActivityLogResponse(BaseModel):
+    """Activity log response schema."""
+
     id: PydanticObjectId
     action: str
     entity_type: str
@@ -23,6 +27,8 @@ class ActivityLogResponse(BaseModel):
 
 
 class ActivityLogRequest:
+    """Activity log request schema."""
+
     def __init__(
         self,
         action: str | None = None,
@@ -43,6 +49,8 @@ class ActivityLogRequest:
 
 
 class MemberActivityLogRequest:
+    """Member activity log request schema."""
+
     def __init__(
         self,
         member_id: UUID,
@@ -53,6 +61,8 @@ class MemberActivityLogRequest:
 
 
 class BookActivityLogRequest:
+    """Book activity log request schema."""
+
     def __init__(
         self,
         book_id: UUID,

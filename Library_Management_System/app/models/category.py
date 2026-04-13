@@ -1,3 +1,5 @@
+"""Category model."""
+
 import uuid
 
 from sqlalchemy import Column, String, Text
@@ -8,6 +10,8 @@ from app.database import Base
 
 
 class Category(Base):
+    """Category database model."""
+
     __tablename__ = "categories"
 
     id = Column(

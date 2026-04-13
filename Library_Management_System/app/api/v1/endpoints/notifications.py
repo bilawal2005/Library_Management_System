@@ -1,3 +1,5 @@
+"""Notification API endpoints for managing user notifications."""
+
 import logging
 from http import HTTPStatus
 from uuid import UUID
@@ -18,6 +20,7 @@ async def get_member_notifications(
     pagination: PaginationConfig = Depends(),
     repo: NotificationRepository = Depends(),
 ):
+    """Retrieve paginated notifications for a specific member."""
     try:
         result = await repo.get_member_notifications(
             member_id, pagination.skip, pagination.limit
@@ -57,6 +60,7 @@ async def get_member_notifications(
 async def mark_notification_as_read(
     notification_id: PydanticObjectId, repo: NotificationRepository = Depends()
 ):
+    """Mark a specific notification as read."""
     try:
         result = await repo.mark_notification_as_read(notification_id)
 
@@ -92,6 +96,7 @@ async def mark_notification_as_read(
 async def mark_all_notifications_as_read(
     member_id: UUID, repo: NotificationRepository = Depends()
 ):
+    """Mark all notifications as read for a specific member."""
     try:
         result = await repo.mark_all_notifications_as_read(member_id)
 
@@ -128,6 +133,7 @@ async def mark_all_notifications_as_read(
 async def delete_notification(
     notification_id: PydanticObjectId, repo: NotificationRepository = Depends()
 ):
+    """Delete a specific notification."""
     try:
         await repo.delete_notification(notification_id)
 

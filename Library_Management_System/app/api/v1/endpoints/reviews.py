@@ -1,3 +1,5 @@
+"""Review API endpoints for managing book reviews."""
+
 import logging
 from http import HTTPStatus
 from uuid import UUID
@@ -19,6 +21,7 @@ async def get_reviews_for_book(
     pagination: PaginationConfig = Depends(),
     repo: ReviewRepository = Depends(),
 ):
+    """Retrieve paginated reviews for a specific book."""
     try:
         result = await repo.get_reviews_for_book(
             book_id, pagination.skip, pagination.limit
@@ -53,6 +56,7 @@ async def add_review(
     review: ReviewCreate,
     repo: ReviewRepository = Depends(),
 ):
+    """Add a new review for a specific book."""
     try:
         result = await repo.add_review(book_id, review)
 
@@ -85,6 +89,7 @@ async def update_review(
     review: ReviewUpdate,
     repo: ReviewRepository = Depends(),
 ):
+    """Update an existing review."""
     try:
         result = await repo.update_review(review_id, review)
 
@@ -119,6 +124,7 @@ async def delete_review(
     review_id: PydanticObjectId,
     repo: ReviewRepository = Depends(),
 ):
+    """Delete a specific review."""
     try:
         result = await repo.delete_review(review_id)
 

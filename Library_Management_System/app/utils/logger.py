@@ -1,3 +1,5 @@
+"""Logging utilities."""
+
 import logging
 from typing import Dict, Optional
 from uuid import UUID
@@ -14,6 +16,7 @@ async def log_action(
     member_id: Optional[UUID] = None,
     details: Optional[Dict] = None,
 ):
+    """Log an action to the activity log."""
     try:
         log = ActivityLog(
             action=action,

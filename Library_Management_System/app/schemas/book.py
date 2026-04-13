@@ -1,3 +1,5 @@
+"""Book schemas."""
+
 from datetime import datetime
 from typing import Annotated, Optional
 from uuid import UUID
@@ -18,6 +20,8 @@ ISBN_TYPE = Annotated[
 
 
 class BookCreate(BaseModel):
+    """Book creation schema."""
+
     title: str
     isbn: ISBN_TYPE
     author_id: UUID
@@ -27,6 +31,8 @@ class BookCreate(BaseModel):
 
 
 class BookUpdate(BaseModel):
+    """Book update schema."""
+
     title: Optional[str] = None
     isbn: Optional[ISBN_TYPE] = None
     author_id: Optional[UUID] = None
@@ -36,6 +42,8 @@ class BookUpdate(BaseModel):
 
 
 class BookResponse(BaseModel):
+    """Book response schema."""
+
     id: UUID
     title: str
     isbn: str
@@ -50,6 +58,8 @@ class BookResponse(BaseModel):
 
 
 class ListBooksRequest:
+    """List books request schema."""
+
     def __init__(
         self,
         author_id: UUID | None = None,
@@ -62,6 +72,8 @@ class ListBooksRequest:
 
 
 class SearchBooksRequest:
+    """Search books request schema."""
+
     def __init__(
         self,
         title: str | None = None,

@@ -1,3 +1,5 @@
+"""Activity log API endpoints for retrieving system activity logs."""
+
 import logging
 from http import HTTPStatus
 
@@ -19,6 +21,7 @@ async def get_activity_logs(
     request: ActivityLogRequest = Depends(),
     repo: ActivityLogRepository = Depends(),
 ):
+    """Retrieve general activity logs with optional filtering."""
     try:
         result = await repo.get_activity_logs(request)
 
@@ -55,6 +58,7 @@ async def get_member_activity_logs(
     request: MemberActivityLogRequest = Depends(),
     repo: ActivityLogRepository = Depends(),
 ):
+    """Retrieve activity logs specific to a member."""
     try:
         result = await repo.get_member_activity_logs(request)
 
@@ -92,6 +96,7 @@ async def get_book_activity_logs(
     request: BookActivityLogRequest = Depends(),
     repo: ActivityLogRepository = Depends(),
 ):
+    """Retrieve activity logs specific to a book."""
     try:
         result = await repo.get_book_activity_logs(request)
 

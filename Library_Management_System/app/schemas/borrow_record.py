@@ -1,3 +1,5 @@
+"""Borrow record schemas."""
+
 from datetime import datetime
 from typing import Literal, Optional
 from uuid import UUID
@@ -6,11 +8,15 @@ from pydantic import BaseModel, ConfigDict
 
 
 class BorrowRecordCreate(BaseModel):
+    """Borrow record creation schema."""
+
     book_id: UUID
     member_id: UUID
 
 
 class BorrowRecordResponse(BaseModel):
+    """Borrow record response schema."""
+
     id: UUID
     book_id: UUID
     member_id: UUID
