@@ -4,11 +4,10 @@ from statistics import mean
 from typing import List
 from uuid import UUID
 
-from beanie import PydanticObjectId
-
 from app.documents.review import Review
 from app.exception import AppException
 from app.schemas.review import ReviewCreate, ReviewResponse, ReviewUpdate
+from beanie import PydanticObjectId
 
 
 class ReviewRepository:

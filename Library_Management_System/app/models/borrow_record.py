@@ -2,11 +2,10 @@
 
 import uuid
 
+from app.database import Base
 from sqlalchemy import Column, DateTime, Enum, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
-
-from app.database import Base
 
 
 class BorrowRecord(Base):

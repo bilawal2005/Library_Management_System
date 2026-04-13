@@ -23,5 +23,6 @@ class Notification(Document):
 
     class Settings:
         """Beanie settings for Notification collection."""
+
         name = "notifications"
         indexes = ["member_id", "is_read", "created_at"]

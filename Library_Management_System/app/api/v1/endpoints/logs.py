@@ -3,8 +3,6 @@
 import logging
 from http import HTTPStatus
 
-from fastapi import Depends
-
 from app.exception import AppException
 from app.repositories.activitylog_repo import ActivityLogRepository
 from app.schemas.activitylog import (
@@ -13,6 +11,7 @@ from app.schemas.activitylog import (
     MemberActivityLogRequest,
 )
 from app.schemas.response import Response
+from fastapi import Depends
 
 logger = logging.getLogger(__name__)
 

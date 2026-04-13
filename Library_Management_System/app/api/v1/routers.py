@@ -2,8 +2,6 @@
 
 from typing import List
 
-from fastapi import APIRouter
-
 from app.api.v1.endpoints.authors import (
     create_author,
     delete_author,
@@ -64,6 +62,7 @@ from app.schemas.category import CategoryResponse
 from app.schemas.member import MemberDetailResponse, MemberResponse
 from app.schemas.notification import NotificationResponse
 from app.schemas.review import ReviewResponse, ReviewStatsResponse
+from fastapi import APIRouter
 
 
 def get_main_router() -> APIRouter:

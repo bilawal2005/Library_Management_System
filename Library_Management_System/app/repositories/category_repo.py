@@ -3,15 +3,14 @@
 from typing import List, Optional
 from uuid import UUID
 
-from fastapi import Depends
-from sqlalchemy.orm import Session
-
 from app.constant import PaginationConfig
 from app.dependencies.database import get_db
 from app.exception import AppException
 from app.models.category import Category
 from app.schemas.category import CategoryResponse
 from app.utils.logger import log_action
+from fastapi import Depends
+from sqlalchemy.orm import Session
 
 
 class CategoryRepository:

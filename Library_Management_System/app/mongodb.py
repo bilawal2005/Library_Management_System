@@ -1,13 +1,12 @@
 """MongoDB initialization and connection management."""
 
-from beanie import init_beanie
-from fastapi import FastAPI
-from motor.motor_asyncio import AsyncIOMotorClient
-
 from app.config import settings
 from app.documents.activity_log import ActivityLog
 from app.documents.notification import Notification
 from app.documents.review import Review
+from beanie import init_beanie
+from fastapi import FastAPI
+from motor.motor_asyncio import AsyncIOMotorClient
 
 
 async def init_mongo(app: FastAPI):

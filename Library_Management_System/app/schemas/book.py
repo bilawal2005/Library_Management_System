@@ -4,10 +4,9 @@ from datetime import datetime
 from typing import Annotated, Optional
 from uuid import UUID
 
+from app.constant import PaginationConfig
 from fastapi import Depends
 from pydantic import BaseModel, ConfigDict, Field
-
-from app.constant import PaginationConfig
 
 ISBN_TYPE = Annotated[
     str,

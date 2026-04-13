@@ -3,9 +3,6 @@
 from typing import List, Optional
 from uuid import UUID
 
-from fastapi import Depends
-from sqlalchemy.orm import Session
-
 from app.dependencies.database import get_db
 from app.exception import AppException
 from app.models.author import Author
@@ -19,17 +16,24 @@ from app.schemas.book import (
     SearchBooksRequest,
 )
 from app.utils.logger import log_action
+from fastapi import Depends
+from sqlalchemy.orm import Session
 
 
 class BookRepository:
-    """Repository for managing book database operations."""
+    """
+    Repository for managing book database operations.
+    """
 
     def __init__(
         self,
         db: Session = Depends(get_db),
         notification_repo: NotificationRepository = Depends(),
     ):
-        """Initialize the BookRepository with a database session and notification repository."""
+        """
+        Initialize the BookRepository with a database
+        session and notification repository.
+        """
         self.db = db
         self.notification_repo = notification_repo
 
@@ -116,7 +120,10 @@ class BookRepository:
             )
 
     async def create_book(self, book: BookCreate) -> BookResponse:
-        """Create a new book with duplicate ISBN check, logging, and notification."""
+        """
+        Create a new book with duplicate
+        ISBN check, logging, and notification.
+        """
         try:
             existing = self.get_by_isbn(book.isbn)
             if existing:

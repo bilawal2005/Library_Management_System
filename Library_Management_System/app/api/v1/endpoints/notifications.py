@@ -4,13 +4,12 @@ import logging
 from http import HTTPStatus
 from uuid import UUID
 
-from beanie import PydanticObjectId
-from fastapi import Depends
-
 from app.constant import PaginationConfig
 from app.exception import AppException
 from app.repositories.notification_repo import NotificationRepository
 from app.schemas.response import Response
+from beanie import PydanticObjectId
+from fastapi import Depends
 
 logger = logging.getLogger(__name__)
 

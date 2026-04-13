@@ -23,6 +23,7 @@ class ActivityLog(Document):
 
     class Settings:
         """Beanie settings for ActivityLog collection."""
+
         name = "activity_logs"
         indexes = [
             "action",

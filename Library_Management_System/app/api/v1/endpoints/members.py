@@ -4,13 +4,12 @@ import logging
 from http import HTTPStatus
 from uuid import UUID
 
-from fastapi import Depends
-
 from app.constant import PaginationConfig
 from app.exception import AppException
 from app.repositories.member_repo import MemberRepository
 from app.schemas.member import MemberCreate, MemberUpdate
 from app.schemas.response import Response
+from fastapi import Depends
 
 logger = logging.getLogger(__name__)
 

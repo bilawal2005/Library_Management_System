@@ -4,9 +4,8 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
-
 from app.schemas.borrow_record import BorrowRecordResponse
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class MemberCreate(BaseModel):

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
 
     class Config:
         """Pydantic configuration for settings."""
+
         env_file = ".env"
 
 

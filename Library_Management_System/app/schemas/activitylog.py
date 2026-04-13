@@ -4,11 +4,10 @@ from datetime import datetime
 from typing import Dict, Optional
 from uuid import UUID
 
+from app.constant import PaginationConfig
 from beanie import PydanticObjectId
 from fastapi import Depends
 from pydantic import BaseModel, ConfigDict, Field
-
-from app.constant import PaginationConfig
 
 
 class ActivityLogResponse(BaseModel):

@@ -26,6 +26,7 @@ class Review(Document):
 
     class Settings:
         """Beanie settings for Review collection."""
+
         name = "reviews"
         indexes = [
             "book_id",

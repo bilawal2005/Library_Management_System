@@ -1,8 +1,7 @@
 """Database dependency for FastAPI."""
 
-from sqlalchemy.orm import Session
-
 from app.database import SessionLocal
+from sqlalchemy.orm import Session
 
 
 def get_db():
