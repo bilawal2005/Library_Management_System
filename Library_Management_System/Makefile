@@ -1,6 +1,6 @@
 
 VENV = .venv
-PYTHON = ${VENV}\Scripts\python.exe
+PYTHON = ${VENV}/bin/python
 PIP = ${PYTHON} -m pip
 
 BLACK = ${PYTHON} -m black
@@ -27,7 +27,7 @@ migration:
 	docker-compose exec app alembic revision --autogenerate -m "$(m)"
 
 env-init:
-	copy .env.example .env
+	cp .env.example .env
 
 run:
 	${PYTHON} -m uvicorn app.main:app --reload

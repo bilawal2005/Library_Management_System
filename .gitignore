@@ -6,5 +6,4 @@ __pycache__/
 myenv/
 venv/
 .env
-.flake8
 Library_Management_System/.venv
