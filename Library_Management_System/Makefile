@@ -3,6 +3,10 @@ VENV = .venv/bin/activate
 PIP = .venv/bin/pip
 PYTHON = .venv/bin/python
 
+BLACK = .venv/bin/black
+ISORT = .venv/bin/isort
+FLAKE8 = .venv/bin/flake8
+
 VENV:
 	python3 -m venv .venv
 
@@ -34,8 +38,8 @@ install:
 	${PIP} install -e .[dev]
 	
 format:	
-	black .
-	isort .
+	${BLACK} .
+	${ISORT} .
 
 lint:
-	flake8
+	${FLAKE8} .
