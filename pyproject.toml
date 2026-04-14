@@ -1,0 +1,48 @@
+[project]
+name = "library-management"
+version = "1.0.0"
+description = "FastAPI Library Management System"
+authors = [
+    {name = "Bilawal", email = "bilawal8384@gmail.com"}
+]
+
+dependencies = [
+    "fastapi==0.135.2",
+    "uvicorn[standard]==0.44.0",
+    "sqlalchemy==2.0.48",
+    "alembic==1.18.4",
+    "pydantic-settings==2.13.1",
+    "pydantic[email]==2.9.0",
+    "python-multipart==0.0.24",
+    "psycopg2-binary==2.9.11",
+    "beanie==1.26.0",
+    "motor==3.6.0",
+    "pymongo==4.9.2"
+]
+
+[project.optional-dependencies]
+dev = [
+    "black==26.3.1",
+    "isort==8.0.1",
+    "flake8==7.3.0",
+    "ruff==0.15.10",
+]
+
+[tool.setuptools.packages.find]
+include = ["app", "app.*"]
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.black]
+line-length = 79
+
+[tool.isort]
+profile = "black"
+line_length = 79
+skip = [".venv", "venv", "__pycache__", "build", "dist"]
+
+[tool.ruff]
+line-length = 79
+exclude = [".venv", "venv", "__pycache__", "build", "dist"]
