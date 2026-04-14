@@ -3,10 +3,11 @@
 from typing import List, Optional
 from uuid import UUID
 
+from beanie import PydanticObjectId
+
 from app.documents.notification import Notification
 from app.exception import AppException
 from app.schemas.notification import NotificationCreate, NotificationResponse
-from beanie import PydanticObjectId
 
 
 class NotificationRepository:

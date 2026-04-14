@@ -2,11 +2,12 @@
 
 import uuid
 
-from app.database import Base
 from sqlalchemy import Boolean, Column, DateTime, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+
+from app.database import Base
 
 
 class Member(Base):

@@ -1,14 +1,14 @@
 
-VENV = .venv/bin/activate
-PIP = .venv/bin/pip
-PYTHON = .venv/bin/python
+VENV = .venv
+PYTHON = ${VENV}\Scripts\python.exe
+PIP = ${PYTHON} -m pip
 
-BLACK = .venv/bin/black
-ISORT = .venv/bin/isort
-FLAKE8 = .venv/bin/flake8
+BLACK = ${PYTHON} -m black
+ISORT = ${PYTHON} -m isort
+FLAKE8 = ${PYTHON} -m flake8
 
-VENV:
-	python3 -m venv .venv
+venv:
+	python3 -m venv ${VENV}
 
 up:
 	docker-compose up --build
@@ -27,7 +27,7 @@ migration:
 	docker-compose exec app alembic revision --autogenerate -m "$(m)"
 
 env-init:
-	cp .env.example .env
+	copy .env.example .env
 
 run:
 	${PYTHON} -m uvicorn app.main:app --reload

@@ -4,6 +4,8 @@ import logging
 from http import HTTPStatus
 from uuid import UUID
 
+from fastapi import Depends
+
 from app.exception import AppException
 from app.repositories.book_repo import BookRepository
 from app.schemas.book import (
@@ -13,7 +15,6 @@ from app.schemas.book import (
     SearchBooksRequest,
 )
 from app.schemas.response import Response
-from fastapi import Depends
 
 logger = logging.getLogger(__name__)
 

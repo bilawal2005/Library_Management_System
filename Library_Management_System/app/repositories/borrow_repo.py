@@ -4,6 +4,10 @@ from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 from uuid import UUID
 
+from fastapi import Depends
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from app.constant import PaginationConfig
 from app.dependencies.database import get_db
 from app.exception import AppException
@@ -13,9 +17,6 @@ from app.models.member import Member
 from app.repositories.notification_repo import NotificationRepository
 from app.schemas.borrow_record import BorrowRecordResponse
 from app.utils.logger import log_action
-from fastapi import Depends
-from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 
 class BorrowRepository:

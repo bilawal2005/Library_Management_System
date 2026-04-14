@@ -3,6 +3,9 @@
 from typing import List, Optional
 from uuid import UUID
 
+from fastapi import Depends
+from sqlalchemy.orm import Session, selectinload
+
 from app.constant import PaginationConfig
 from app.dependencies.database import get_db
 from app.exception import AppException
@@ -10,8 +13,6 @@ from app.models.member import Member
 from app.repositories.notification_repo import NotificationRepository
 from app.schemas.member import MemberResponse
 from app.utils.logger import log_action
-from fastapi import Depends
-from sqlalchemy.orm import Session, selectinload
 
 
 class MemberRepository:

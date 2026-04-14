@@ -37,12 +37,25 @@ build-backend = "setuptools.build_meta"
 
 [tool.black]
 line-length = 79
+exclude = '''
+/(
+    \.venv
+  | venv
+  | __pycache__
+  | build
+  | dist
+  | alembic/versions
+)/
+'''
 
 [tool.isort]
 profile = "black"
+line_length = 79
+skip = [".venv", "venv", "__pycache__", "build", "dist"]
 
 [tool.flake8]
 max-line-length = 79
 
 [tool.ruff]
 line-length = 79
+exclude = [".venv", "venv", "__pycache__", "build", "dist"]

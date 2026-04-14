@@ -3,6 +3,10 @@
 import asyncio
 from contextlib import asynccontextmanager
 
+from fastapi import FastAPI
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
 from app.api.v1.routers import get_main_router
 from app.config import settings
 from app.database import engine
@@ -12,9 +16,6 @@ from app.exception import (
     generic_exception_handler,
 )
 from app.mongodb import close_mongo, init_mongo
-from fastapi import FastAPI
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
 
 
 @asynccontextmanager

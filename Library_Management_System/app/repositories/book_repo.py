@@ -3,6 +3,9 @@
 from typing import List, Optional
 from uuid import UUID
 
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
 from app.dependencies.database import get_db
 from app.exception import AppException
 from app.models.author import Author
@@ -16,8 +19,6 @@ from app.schemas.book import (
     SearchBooksRequest,
 )
 from app.utils.logger import log_action
-from fastapi import Depends
-from sqlalchemy.orm import Session
 
 
 class BookRepository:
