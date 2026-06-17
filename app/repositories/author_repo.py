@@ -14,8 +14,9 @@ from app.models.author import Author
 from app.repositories.book_repo import BookRepository
 from app.schemas.author import AuthorResponse
 from app.utils.logger import log_action
+from app.utils.tracing import traced_class
 
-
+@traced_class
 class AuthorRepository:
     """Repository for managing author database operations."""
 

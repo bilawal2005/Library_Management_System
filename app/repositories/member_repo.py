@@ -13,8 +13,9 @@ from app.models.member import Member
 from app.repositories.notification_repo import NotificationRepository
 from app.schemas.member import MemberResponse
 from app.utils.logger import log_action
+from app.utils.tracing import traced_class
 
-
+@traced_class
 class MemberRepository:
     """Repository for managing member database operations."""
 

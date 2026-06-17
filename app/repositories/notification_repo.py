@@ -8,8 +8,10 @@ from beanie import PydanticObjectId
 from app.documents.notification import Notification
 from app.exception import AppException
 from app.schemas.notification import NotificationCreate, NotificationResponse
+from app.utils.tracing import traced_class
 
 
+@traced_class
 class NotificationRepository:
     """Repository for managing notification database operations."""
 

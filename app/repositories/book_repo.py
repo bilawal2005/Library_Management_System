@@ -19,8 +19,9 @@ from app.schemas.book import (
     SearchBooksRequest,
 )
 from app.utils.logger import log_action
+from app.utils.tracing import traced_class
 
-
+@traced_class
 class BookRepository:
     """
     Repository for managing book database operations.

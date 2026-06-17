@@ -9,8 +9,9 @@ from beanie import PydanticObjectId
 from app.documents.review import Review
 from app.exception import AppException
 from app.schemas.review import ReviewCreate, ReviewResponse, ReviewUpdate
+from app.utils.tracing import traced_class
 
-
+@traced_class
 class ReviewRepository:
     """Repository for managing review database operations."""
 
