@@ -10,8 +10,9 @@ from app.schemas.activitylog import (
     BookActivityLogRequest,
     MemberActivityLogRequest,
 )
+from app.utils.tracing import traced_class
 
-
+@traced_class
 class ActivityLogRepository:
     """Repository for activity log operations."""
 

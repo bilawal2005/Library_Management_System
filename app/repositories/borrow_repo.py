@@ -17,8 +17,9 @@ from app.models.member import Member
 from app.repositories.notification_repo import NotificationRepository
 from app.schemas.borrow_record import BorrowRecordResponse
 from app.utils.logger import log_action
+from app.utils.tracing import traced_class
 
-
+@traced_class
 class BorrowRepository:
     """Repository for managing borrow record database operations."""
 

@@ -2,6 +2,7 @@
 name = "library-management"
 version = "1.0.0"
 description = "FastAPI Library Management System"
+requires-python = ">=3.11.15"
 authors = [
     {name = "Bilawal", email = "bilawal8384@gmail.com"}
 ]
@@ -17,7 +18,17 @@ dependencies = [
     "psycopg2-binary==2.9.11",
     "beanie==1.26.0",
     "motor==3.6.0",
-    "pymongo==4.9.2"
+    "pymongo==4.9.2",
+    "opentelemetry-api>=1.20.0",
+    "opentelemetry-sdk>=1.20.0",
+    "opentelemetry-exporter-otlp>=1.20.0",
+    "opentelemetry-instrumentation-fastapi>=0.41b0",
+    "opentelemetry-instrumentation-logging>=0.41b0",
+    "opentelemetry-instrumentation-requests>=0.41b0",     # if using `requests`
+    "opentelemetry-instrumentation-httpx>=0.41b0",        # if using `httpx`
+    "opentelemetry-instrumentation-sqlalchemy>=0.41b0",   # if using SQLAlchemy
+    "opentelemetry-instrumentation-asyncio>=0.41b0",      # for async context propagation
+    "httpx>=0.28.1",
 ]
 
 [project.optional-dependencies]

@@ -11,20 +11,20 @@ venv:
 	python3 -m venv ${VENV}
 
 up:
-	docker-compose up --build
+	docker compose up --build -d
 
 down:
-	docker-compose down
+	docker compose down
 
 restart:
-	docker-compose down
-	docker-compose up --build
+	docker compose down
+	docker compose up --build -d
 
 migrate:
-	docker-compose exec app alembic upgrade head
+	docker compose exec app alembic upgrade head
 
 migration:
-	docker-compose exec app alembic revision --autogenerate -m "$(m)"
+	docker compose exec app alembic revision --autogenerate -m "$(m)"
 
 env-init:
 	cp .env.example .env

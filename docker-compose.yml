@@ -1,4 +1,5 @@
 
+
 version: "3.9"
 
 services:
@@ -21,7 +22,7 @@ services:
       - .:/app
 
   postgres:
-    image: postgres:15
+    image: postgres:16
     container_name: postgres_db
     restart: always
     env_file:
@@ -48,13 +49,22 @@ services:
       - "27017:27017"
     volumes:
       - mongodata:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 5
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: jaeger
+    restart: always
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "4317:4317"    # OTLP gRPC
 
 volumes:
   pgdata:
   mongodata:
-      

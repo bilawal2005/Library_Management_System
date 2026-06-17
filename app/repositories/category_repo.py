@@ -12,8 +12,9 @@ from app.exception import AppException
 from app.models.category import Category
 from app.schemas.category import CategoryResponse
 from app.utils.logger import log_action
+from app.utils.tracing import traced_class
 
-
+@traced_class
 class CategoryRepository:
     """Repository for managing category database operations."""
 

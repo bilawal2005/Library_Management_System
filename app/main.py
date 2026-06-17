@@ -16,7 +16,9 @@ from app.exception import (
     generic_exception_handler,
 )
 from app.mongodb import close_mongo, init_mongo
-
+from app.utils.tracing_setup import init_tracer
+from app.utils.middleware import setup_middlewares
+from app.utils.setup_logging import setup_logging
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -44,7 +46,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+setup_logging()
+init_tracer(settings)
+setup_middlewares(app)
+
 app.include_router(get_main_router())
 
 app.add_exception_handler(AppException, app_exception_handler)
 app.add_exception_handler(Exception, generic_exception_handler)
+
