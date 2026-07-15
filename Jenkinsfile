@@ -5,7 +5,7 @@ pipeline {
         // This maps the exact folder (/usr/bin) where your docker CLI sits
         PATH = "/usr/bin:/usr/local/bin:${env.PATH}"
     }
-    
+
     stages {
         stage('Pull Source Code') {
             steps {
@@ -20,20 +20,16 @@ pipeline {
             }
         }
 
-        stage('Deploy to Production') {
-            // Guardrail: This entire stage is skipped if the branch is not 'jaeger'
-            when {
-                branch 'jaeger'
-            }
+        stage('Deploy App') {
             steps {
-                script {
-                    echo 'Safe branch verified. Updating production containers...'
+                // This instantly pulls the saved file and places it as a raw '.env' in your workspace
+                configFileProvider([configFile(fileId: 'env-file-lms', targetLocation: '.env')]) {
                     
-                    // Rebuilds and restarts ONLY the library_app layer
                     sh 'docker compose up -d --build library_app'
                 }
             }
         }
+
 
         stage('Post-Deployment Verification') {
             when {
