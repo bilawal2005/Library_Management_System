@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    environment {
+        // This maps the exact folder (/usr/bin) where your docker CLI sits
+        PATH = "/usr/bin:/usr/local/bin:${env.PATH}"
+    }
+    
     stages {
         stage('Pull Source Code') {
             steps {
