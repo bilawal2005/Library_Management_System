@@ -25,7 +25,7 @@ pipeline {
                 // This instantly pulls the saved file and places it as a raw '.env' in your workspace
                 configFileProvider([configFile(fileId: 'env-file-lms', targetLocation: '.env')]) {
                     
-                    sh 'docker compose up -d --build app'
+                    sh 'docker compose -f docker-compose-cicd.yml up -d --build'
                 }
             }
         }
