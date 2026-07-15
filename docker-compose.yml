@@ -20,6 +20,8 @@ services:
       - .env
     volumes:
       - .:/app
+    networks:
+      - lms_network
 
   postgres:
     image: postgres:16
@@ -35,6 +37,8 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    networks:
+      - lms_network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 5s
@@ -52,18 +56,28 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    networks:
+      - lms_network
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 5
+
   jaeger:
     image: jaegertracing/all-in-one:latest
-    container_name: jaeger
+    container_name: jaeger_lms
     restart: always
     ports:
-      - "16686:16686"  # Jaeger UI
-      - "4317:4317"    # OTLP gRPC
+      - "16685:16686"  # Jaeger UI
+      - "4316:4317"    # OTLP gRPC
+    networks:
+      - lms_network
+
+networks:
+  lms_network:
+    driver: bridge
+    external: true
 
 volumes:
   pgdata:

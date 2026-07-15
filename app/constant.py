@@ -20,8 +20,8 @@ class PaginationConfig:
             description="Number of items to skip",
         ),
         limit: int = Query(
-            DEFAULT_SKIP,
-            ge=1,
+            DEFAULT_LIMIT,
+            ge=0,
             le=MAX_LIMIT,
             description="Maximum number of items to return",
         ),
